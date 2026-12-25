@@ -22,18 +22,17 @@ Run it locally from this folder: `python3 -m http.server 8000`, then open `http:
 3. Confirm the prices. They appear in `website/index.html` and `dashboard/app.js`.
 4. Confirm we own the domain used in the API examples (`api.catchverify.com`).
 5. Add a privacy policy and terms.
-6. Remove the two "Draft" bars. Check that every promise on the site is true of the finished engine.
+6. Remove the draft note in the website footer and the "Draft with sample data" tag in the dashboard. Check that every promise on the site is true of the finished engine.
 
-## Brand colors
+## Design
 
-| Color | Hex | Use |
-|---|---|---|
-| Plum | `#3d0f45` | Main brand color, large areas |
-| Pink | `#ff9ccb` | Buttons and the current page, on plum |
-| Magenta | `#c4126a` | Stamp and highlights on white |
+| Part | Value |
+|---|---|
+| Type | Geist, and Geist Mono for code |
+| Ink | `#141014` for text and main buttons |
+| Accent | `#d81e5b`, used sparingly |
+| Results | Green `#0b8f73` send, amber `#e08a00` caution, red `#d23b30` do not send |
 
-Blue, amber and red are only for the results: send, send with caution, do not send. The values sit at the top of `website/site.css` and `dashboard/app.css`.
+The moving colour field on the website is a small WebGL shader in `website/site.js`. It stops when it is off screen, falls back to a CSS gradient, and stays still for people who ask for less motion.
 
-## Motion
-
-The website animates in `website/site.js` and the dashboard in `dashboard/app.css`, with no library. Parts stop when they are off screen, the hero has a pause button, and people who ask their device for less motion get still pages.
+The test chart on the website uses our own results from December 25, 2026. Undecided answers: 59 of 76, 59 of 80, 47 of 80, 46 of 80, 45 of 80 and 43 of 80. The list sizes per stage and the product screens are examples.

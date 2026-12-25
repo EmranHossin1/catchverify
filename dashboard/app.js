@@ -6,7 +6,7 @@ const date = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric'
 const ACTIONS = { send: 'Send', caution: 'Send with caution', stop: 'Do not send', pending: 'Waiting for server' };
 const shapes = { // shape as well as colour, so the action never relies on colour alone
   send: '<circle cx="9" cy="9" r="8" fill="var(--c)"/><path d="m5.2 9.2 2.6 2.6 5-5.4" fill="none" stroke="#fff" stroke-width="2"/>',
-  caution: '<path d="M9 1.2 17.4 16H.6z" fill="var(--c)"/><path d="M9 6.4v4.8M9 13v1.4" stroke="#10223a" stroke-width="2"/>',
+  caution: '<path d="M9 1.2 17.4 16H.6z" fill="var(--c)"/><path d="M9 6.4v4.8M9 13v1.4" stroke="#141014" stroke-width="2"/>',
   stop: '<path d="M5.5 1h7L17 5.500v7L12.500 17h-7L1 12.500v-7z" fill="var(--c)"/><path d="m6 6 6 6m0-6-6 6" stroke="#fff" stroke-width="2"/>',
   pending: '<circle cx="9" cy="9" r="7" fill="none" stroke="var(--c)" stroke-width="2"/><path d="M9 5v4l3 2" fill="none" stroke="var(--c)" stroke-width="2"/>' };
 const act = a => `<span class="act a-${a}"><svg viewBox="0 0 18 18" aria-hidden="true">${shapes[a]}</svg>${ACTIONS[a]}</span>`;
@@ -48,10 +48,10 @@ const views = {
     const days = API.days(), all = days.flatMap(d => d.rows), c = count(all), ca = all.filter(r => r.flags.includes('catch-all'));
     const decided = ca.filter(r => r.action !== 'caution').length, free = all.filter(r => !r.charged).length;
     main.innerHTML += `<div class="head"><div><h1>Overview</h1></div><button class="btn" data-upload>Upload a list</button></div>${askForm()}
-    <div class="kpis num"><div><b>${n(all.length)}</b><span>addresses checked in 14 days</span></div><div><b>${pct(c.send, all.length)}</b><span>safe to send</span></div><div><b>${pct(decided, ca.length)}</b><span>of ${n(ca.length)} catch-all addresses decided</span></div><div><b>${n(free)}</b><span>checks not charged</span></div></div>
-    <section><h2>Addresses checked each day</h2>${legend()}<div class="chart" id="chart"><svg role="img" aria-label="Addresses checked each day, by action. The table below has every number."></svg></div>
+    <div class="kpis num"><div><b>${n(all.length)}</b><span>Checked in 14 days</span></div><div><b>${pct(c.send, all.length)}</b><span>Safe to send</span></div><div><b>${pct(decided, ca.length)}</b><span>Catch-alls decided, of ${n(ca.length)}</span></div><div><b>${n(free)}</b><span>Not charged</span></div></div>
+    <section class="box"><h2>Addresses checked each day</h2>${legend()}<div class="chart" id="chart"><svg role="img" aria-label="Addresses checked each day, by action. The table below has every number."></svg></div>
     <details><summary class="small mute" style="cursor:pointer;padding:10px 0">Show as a table</summary><div class="scroll"><table class="num small"><thead><tr><th>Day</th><th>Send</th><th>Caution</th><th>Do not send</th><th>Total</th></tr></thead><tbody>${days.map(d => { const k = count(d.rows); return `<tr><td>${date(d.date)}</td><td>${n(k.send)}</td><td>${n(k.caution)}</td><td>${n(k.stop)}</td><td>${n(d.rows.length)}</td></tr>`; }).join('')}</tbody></table></div></details></section>
-    <section><h2>Recent lists</h2>${listTable(API.lists().slice(0, 4))}</section>`;
+    <section class="box"><h2>Recent lists</h2>${listTable(API.lists().slice(0, 4))}</section>`;
     drawChart(days);
   },
   check() {
@@ -61,7 +61,7 @@ const views = {
     ${rest.length ? `<h2 style="margin:28px 0 4px">Earlier checks</h2><table><tbody>${rest.map(r => `<tr><td><button class="open" data-try="${esc(r.email)}">${esc(r.email)}</button></td><td>${act(r.action)}</td></tr>`).join('')}</tbody></table>` : ''}</div></section>`;
   },
   lists() {
-    main.innerHTML += `<div class="head"><div><h1>Lists</h1><p class="mute">Lists and results are deleted after 30 days.</p></div><button class="btn" data-upload>Upload a list</button></div>${legend()}${listTable(API.lists())}`;
+    main.innerHTML += `<div class="head"><div><h1>Lists</h1><p class="mute">Lists and results are deleted after 30 days.</p></div><button class="btn" data-upload>Upload a list</button></div><div class="box">${legend()}${listTable(API.lists())}</div>`;
   },
   list(id) {
     const l = API.list(id);
@@ -72,10 +72,10 @@ const views = {
     ${bar(c)}<div style="height:22px"></div>
     <div class="plan">${waiting ? `<div style="grid-column:1/-1"><h2>${n(c.pending)} addresses passed the first checks</h2><p style="margin-top:6px">They need a mailbox check before you can send. That starts when the server is connected. ${n(c.stop)} were stopped here already.</p><div class="row" style="margin-top:14px"><button class="btn" data-export="all">Copy results</button>${dl('all')}</div></div>` : `<div><h2><label for="risk">Include addresses with a bounce risk up to <span class="num" id="riskv">5%</span></label></h2><input type="range" id="risk" min="1" max="30" value="5"><p class="mute small" style="margin-top:8px">Raise it to reach more catch-all addresses. Role addresses are included when their risk fits. Full mailboxes and mailboxes that do not exist stay out.</p></div>
     <div><div class="out num"><div><b id="pn"></b>addresses to send</div><div><b id="pb"></b>bounces expected, <span id="pr"></span></div></div><div class="row" style="margin-top:18px"><button class="btn" data-export="plan">Copy these addresses</button>${dl('plan')}</div></div>`}</div>
-    <section><h2>Every result</h2><div class="chips" id="chips"></div><div class="tools"><input id="q" type="search" placeholder="Search address or reason" aria-label="Search address or reason"><select id="flag" aria-label="Flag"><option value="">All flags</option>${all.map(f => `<option>${esc(f)}</option>`).join('')}</select></div>
+    <section class="box"><h2>Every result</h2><div class="chips" id="chips"></div><div class="tools"><input id="q" type="search" placeholder="Search address or reason" aria-label="Search address or reason"><select id="flag" aria-label="Flag"><option value="">All flags</option>${all.map(f => `<option>${esc(f)}</option>`).join('')}</select></div>
     <table class="click stack"><thead><tr><th style="width:44%">Address and reason</th><th>Action</th><th><button class="link" id="sort" style="font-weight:600">Bounce risk</button></th><th>Provider</th><th>Flags</th></tr></thead><tbody id="rows"></tbody></table><div class="pager" id="pager"></div></section>`;
     const plan = () => l.rows.filter(r => ['send', 'caution'].includes(r.action) && r.risk <= +$('#risk').value);
-    const drawPlan = () => { if (waiting) return; const p = plan(), b = p.reduce((s, r) => s + r.risk / 100, 0); $('#riskv').textContent = $('#risk').value + '%'; roll($('#pn'), p.length); roll($('#pb'), Math.round(b)); $('#pr').textContent = (p.length ? b / p.length * 100 : 0).toFixed(1) + '% of the send'; };
+    const drawPlan = () => { if (waiting) return; const p = plan(), b = p.reduce((s, r) => s + r.risk / 100, 0); $('#riskv').textContent = $('#risk').value + '%'; $('#risk').style.setProperty('--at', ($('#risk').value - 1) / 29 * 100 + '%'); roll($('#pn'), p.length); roll($('#pb'), Math.round(b)); $('#pr').textContent = (p.length ? b / p.length * 100 : 0).toFixed(1) + '% of the send'; };
     const pick = () => { const q = st.q.toLowerCase(), r = l.rows.filter(x => (!st.a || x.action === st.a) && (!st.f || x.flags.includes(st.f)) && (!q || (x.email + ' ' + x.reason).toLowerCase().includes(q))); return st.sort ? r.sort((a, b) => (b.risk ?? -1) - (a.risk ?? -1)) : r; };
     const size = 25;
     const draw = () => {
@@ -102,7 +102,7 @@ const views = {
   },
   api() {
     main.innerHTML += `<div class="head"><div><h1>API</h1><p class="mute">The same answer and evidence, from your own code.</p></div><button class="btn" id="newkey">Create a key</button></div>
-    <div id="made"></div><table class="stack"><thead><tr><th>Key</th><th>Ends in</th><th>Created</th><th>Last used</th></tr></thead><tbody>${API.keys.map(k => `<tr><td><b>${esc(k.name)}</b></td><td class="num">${esc(k.tail)}</td><td>${date(k.made)}</td><td class="hide">${esc(k.used)}</td></tr>`).join('')}</tbody></table>
+    <div id="made"></div><div class="box"><table class="stack"><thead><tr><th>Key</th><th>Ends in</th><th>Created</th><th>Last used</th></tr></thead><tbody>${API.keys.map(k => `<tr><td><b>${esc(k.name)}</b></td><td class="num">${esc(k.tail)}</td><td>${date(k.made)}</td><td class="hide">${esc(k.used)}</td></tr>`).join('')}</tbody></table></div>
     <section class="two"><div><h2 style="margin-bottom:12px">Ask about one address</h2><pre>curl https://api.catchverify.com/v1/check \\
   -H "Authorization: Bearer YOUR_KEY" \\
   -d email=maya.torres@northfield.example</pre></div><div><h2 style="margin-bottom:12px">Get a decision with reasons</h2><pre>${esc(JSON.stringify({ action: 'send', mailbox: 'exists', bounce_risk: 4, flags: ['catch-all'], evidence: Object.fromEntries(API.examples[0].evidence.map(([k, v]) => [k.toLowerCase().replace(/ /g, '_'), v])) }, null, 2))}</pre></div></section>
@@ -114,7 +114,7 @@ const views = {
     const c = API.credits(), all = API.days().flatMap(d => d.rows), packs = [[10000, 29], [100000, 199], [1000000, 990]];
     const free = all.filter(r => !r.charged).length, dup = API.lists().filter(l => !l.uploaded).reduce((s, l) => s + l.duplicates, 0);
     main.innerHTML += `<div class="head"><div><h1>Billing</h1><p class="mute">Credits never expire. You pay only when we decide.</p></div></div>
-    <div class="kpis num" style="margin-top:0"><div><b>${n(c.left)}</b><span>credits left of ${n(c.bought)}</span></div><div><b>${n(c.used)}</b><span>used in 14 days</span></div><div><b>${n(free)}</b><span>not provable, free</span></div><div><b>${n(dup)}</b><span>duplicates, free</span></div></div>
+    <div class="kpis num" style="margin-top:0"><div><b>${n(c.left)}</b><span>Credits left of ${n(c.bought)}</span></div><div><b>${n(c.used)}</b><span>Used in 14 days</span></div><div><b>${n(free)}</b><span>Not provable, free</span></div><div><b>${n(dup)}</b><span>Duplicates, free</span></div></div>
     <section><h2>Add credits</h2><div class="packs">${packs.map(([q, p], i) => `<label><input type="radio" name="pack" value="${i}" ${i === 1 ? 'checked' : ''}><span>${n(q)} checks</span><b class="num">$${p}</b><span class="mute num">$${(p / q * 1000).toFixed(2)} per 1,000</span></label>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="btn" id="buy"></button><span class="mute small">Proposed prices, not final.</span></div></section>
     <section><h2>Invoices</h2><p class="mute">Invoices appear here after your first purchase.</p></section>`;
@@ -124,8 +124,8 @@ const views = {
   },
   team() {
     main.innerHTML += `<div class="head"><div><h1>Team and data</h1></div><button class="btn" id="invite">Invite someone</button></div>
-    <table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Access</th></tr></thead><tbody>${API.team.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.email)}</td><td>${esc(t.role)}</td></tr>`).join('')}</tbody></table>
-    <section><h2>Your data</h2><div class="set"><label for="keep"><b>Delete lists and results after</b><br><span class="mute">Applies to new uploads.</span></label><select id="keep"><option>7 days</option><option selected>30 days</option></select></div>
+    <div class="box"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Access</th></tr></thead><tbody>${API.team.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.email)}</td><td>${esc(t.role)}</td></tr>`).join('')}</tbody></table></div>
+    <section class="box"><h2>Your data</h2><div class="set"><label for="keep"><b>Delete lists and results after</b><br><span class="mute">Applies to new uploads.</span></label><select id="keep"><option>7 days</option><option selected>30 days</option></select></div>
     <div class="set"><label for="share"><b>Share bounce results to improve decisions</b><br><span class="mute">Off unless you turn it on.</span></label><select id="share"><option>Off</option><option>On</option></select></div>
     <div class="set"><div><b>Emails sent to your contacts</b><br><span class="mute">We check addresses without sending them a message.</span></div><b>Never</b></div></section>`;
     $('#invite').onclick = () => toast('Invites start when the server is connected');
@@ -169,13 +169,13 @@ function render() {
   let h = location.hash.slice(1) || 'overview', id;
   if (h.startsWith('list-')) { id = h.slice(5); h = 'list'; }
   if (!views[h]) h = 'overview';
-  main.innerHTML = '<div class="draft">Draft with sample data. Results in the sample lists are made up to show the screens.</div>';
+  main.innerHTML = `<div class="topbar"><span><span class="org">Northfield Agency <i>/</i></span> ${nav[h === 'list' ? 'lists' : h]}</span><span class="tag" title="Results in the sample lists are made up to show the screens">Draft with sample data</span></div>`;
   views[h](id);
   if (h !== shownView) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); main.querySelectorAll('.kpis b').forEach(b => { const m = b.textContent.match(/^([\d,]+)(%?)$/); if (m) roll(b, +m[1].replace(/,/g, ''), v => n(v) + m[2]); }); }
   shownView = h;
   if (fresh) { main.querySelector('.slip')?.classList.add('print'); fresh = false; }
   $('#nav').innerHTML = Object.keys(nav).map(k => `<a href="#${k}" ${k === h || (k === 'lists' && h === 'list') ? 'aria-current="page"' : ''}><svg viewBox="0 0 20 20" aria-hidden="true">${icons[k]}</svg>${nav[k]}</a>`).join('');
-  $('#left').textContent = n(API.credits().left);
+  { const c = API.credits(); $('#left').textContent = n(c.left); $('#useb').style.width = c.left / c.bought * 100 + '%'; }
 }
 const runCheck = email => { if (!email.trim()) return toast('Type an address first'); API.check(email); fresh = true; if (location.hash === '#check') render(); else location.hash = 'check'; scrollTo(0, 0); };
 const addList = (name, text) => { const l = API.addList(name, text); if (!l) return toast('No email address found in that file'); $('#up').close(); $('#paste').value = ''; location.hash = 'list-' + l.id; };

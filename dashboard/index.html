@@ -5,14 +5,14 @@
 <title>CatchVerify dashboard</title>
 <meta name="claude:search" content="Draft dashboard for an email verification service. Check one address or upload a CSV, see a clear action, bounce risk and evidence for each address, set a risk limit and export the safe ones. Also has API keys, billing and team screens. Runs on sample data.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="side">
-  <a class="brand" href="#overview"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 6h24v17H2z" fill="var(--ink)"/><path d="m7 13 5 5 9-10" fill="none" stroke="var(--field)" stroke-width="3"/></svg><span data-brand>CatchVerify</span></a>
+  <a class="brand" href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 6.5A9 9 0 1 0 19.5 17.5" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="14" cy="12" r="3.2" fill="var(--accent)"/></svg><span data-brand>CatchVerify</span></a>
   <nav aria-label="Main" id="nav"></nav>
-  <a class="left" href="#billing"><b class="num" id="left"></b> credits left</a>
+  <a class="left" href="#billing"><span class="use"><i id="useb"></i></span><b class="num" id="left"></b><span>credits left</span></a>
 </header>
 <main id="main" tabindex="-1"></main>
 <dialog id="slip" aria-label="Evidence"></dialog>

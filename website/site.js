@@ -1,185 +1,102 @@
 {
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const wait = ms => new Promise(r => setTimeout(r, ms));
-let paused = still;
-document.querySelectorAll('[data-app]').forEach(a => { a.href = SITE.app + (a.getAttribute('href').split('#')[1] ? '#billing' : ''); });
-$('h').innerHTML = $('h').textContent.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ');
+const wait = ms => new Promise(r => setTimeout(r, ms)), n = x => x.toLocaleString('en-US');
+document.querySelectorAll('[data-app]').forEach(a => { const h = a.getAttribute('href').split('#')[1]; a.href = SITE.app + (h ? '#' + h : ''); });
+const inView = (el, f) => { const io = new IntersectionObserver(e => f(e[0].isIntersecting)); io.observe(el); };
 
-/* Tells each moving part whether it is on screen, so nothing runs out of sight. */
-const seen = new Map();
-const eye = new IntersectionObserver(es => es.forEach(e => { const s = seen.get(e.target); s.on = e.isIntersecting; if (s.on) s.enter?.(); }), { threshold: 0.12 });
-const watch = (el, enter) => { const s = { on: false, enter }; seen.set(el, s); eye.observe(el); return s; };
-
-/* ---------- Mail flying across the plum bands ---------- */
-document.querySelectorAll('.post').forEach(cv => {
-  const g = cv.getContext('2d'), view = watch(cv), mouse = { x: -999, y: -999 };
-  let W, H, mail = [], t = 0, last = 0;
-  const make = (anywhere) => { const z = Math.random(); return { x: anywhere ? Math.random() * W : -80, y: Math.random() * H, z, s: 16 + z * z * 44, v: 14 + z * 46, a: Math.random() * 6, w: .5 + Math.random(), hot: Math.random() < .22, dx: 0, dy: 0 }; };
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); mail = Array.from({ length: Math.round(Math.min(34, W / 40)) }, () => make(true)).sort((a, b) => a.z - b.z); draw(); };
-  const draw = () => {
-    g.clearRect(0, 0, W, H);
-    // The wavy lines of a postmark, very large
-    g.lineWidth = 3; g.strokeStyle = '#ff9ccb'; g.globalAlpha = .1;
-    for (let k = 0; k < 5; k++) { g.beginPath(); for (let x = -20; x <= W + 20; x += 14) { const y = H * .62 + k * 34 + Math.sin(x / 120 + t * .5) * 26; x < 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
-    for (const m of mail) {
-      const w = m.s, h = w * .68, side = W > 940 ? Math.min(1, Math.max(.3, (m.x / W - .3) * 2)) : .32; // keep the mail faint behind the words
-      g.save(); g.translate(m.x + m.dx, m.y + Math.sin(t * m.w + m.a) * 14 + m.dy); g.rotate(Math.sin(t * m.w * .8 + m.a) * .16 - .08);
-      g.globalAlpha = (m.hot ? .85 : .75) * side; g.fillStyle = m.hot ? '#ff9ccb' : m.z > .5 ? '#7a3583' : '#5c2065';
-      g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, w * .05); g.fill();
-      g.strokeStyle = '#3d0f45'; g.lineWidth = Math.max(1, w * .045); g.beginPath(); g.moveTo(-w / 2 + 1, -h / 2 + 1); g.lineTo(0, h * .1); g.lineTo(w / 2 - 1, -h / 2 + 1); g.stroke();
-      g.restore();
-    }
-    g.globalAlpha = 1;
-  };
-  const step = now => {
-    requestAnimationFrame(step);
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!view.on || paused) return;
-    t += dt;
-    mail.forEach((m, i) => {
-      m.x += m.v * dt;
-      const x = m.x + m.dx - mouse.x, y = m.y + m.dy - mouse.y, d = Math.hypot(x, y) || 1, push = d < 130 ? (130 - d) * 2.4 : 0;
-      m.dx += (x / d * push - m.dx * 1.6) * dt; m.dy += (y / d * push - m.dy * 1.6) * dt;
-      if (m.x > W + 80) mail[i] = { ...make(false), z: m.z, s: m.s, v: m.v };
-    });
-    draw();
-  };
-  cv.parentElement.addEventListener('pointermove', e => { const b = cv.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; });
-  cv.parentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
-  const ro = new ResizeObserver(size); ro.observe(cv);
+/* ---------- The colour field: slow folds of warm light, drawn on the graphics card ---------- */
+document.querySelectorAll('.silk').forEach((cv, k) => {
+  const g = cv.getContext('webgl', { antialias: false, alpha: false });
+  if (!g) { cv.remove(); return; } // the CSS gradient behind it stays
+  const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o; }, p = g.createProgram();
+  g.attachShader(p, sh(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;uniform vec2 r;uniform float t;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    void main(){
+      vec2 u=gl_FragCoord.xy/r;float asp=r.x/r.y;vec2 q=vec2(u.x*asp,u.y)*.95;
+      float a=q.x*.9-q.y*1.25;
+      a+=.38*sin(q.y*1.9+t*.31+q.x*.7);a+=.22*sin(q.x*2.3-t*.23+q.y*1.6);a+=.10*sin(q.x*4.1+q.y*3.2+t*.41);
+      float fold=sin(a*4.6+t*.16);float ridge=pow(.5+.5*fold,3.);float deep=.5+.5*sin(a*2.3+1.1);
+      float m=clamp(u.x*.72+(1.-u.y)*.12+fold*.13+(deep-.5)*.28,0.,1.);
+      vec3 c0=vec3(.085,.03,.095),c1=vec3(.50,.045,.27),c2=vec3(.93,.20,.25),c3=vec3(1.,.56,.36),c4=vec3(1.,.84,.68);
+      vec3 c=mix(c0,c1,smoothstep(.02,.32,m));c=mix(c,c2,smoothstep(.28,.56,m));c=mix(c,c3,smoothstep(.52,.78,m));c=mix(c,c4,smoothstep(.76,1.,m));
+      c+=ridge*vec3(.16,.07,.06)*(.35+m);c*=.86+.2*deep;
+      c+=(hash(gl_FragCoord.xy)-.5)*.035;gl_FragColor=vec4(c,1.);}`));
+  g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { cv.remove(); return; }
+  g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  const a = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
+  const R = g.getUniformLocation(p, 'r'), T = g.getUniformLocation(p, 't'); let on = true, t = 8 + k * 9, last = 0;
+  const draw = () => { g.uniform2f(R, cv.width, cv.height); g.uniform1f(T, t); g.drawArrays(g.TRIANGLES, 0, 3); };
+  const size = () => { cv.width = Math.max(1, cv.clientWidth * .6); cv.height = Math.max(1, cv.clientHeight * .6); g.viewport(0, 0, cv.width, cv.height); draw(); };
+  const ro = new ResizeObserver(size); ro.observe(cv); inView(cv, v => { on = v; });
+  const step = now => { requestAnimationFrame(step); if (!on || now - last < 32) return; t += Math.min(.1, (now - last) / 1000); last = now; draw(); };
   if (!still) requestAnimationFrame(step);
 });
 
-/* ---------- The envelope: arrive, read, collect evidence, stamp ---------- */
-const mails = [
-  { tab: 'Catch-all, real', to: 'maya.torres@northfield.example', kind: 'Catch-all domain', m: 'send', mark: 'SEND', sub: '4% RISK', verdict: 'Send', risk: '4% bounce risk',
-    ev: [['Mail server', 'Accepts every address'], ['Name pattern', 'first.last, as used at this company'], ['Public trace', 'Listed on the company website'], ['Past delivery', 'No bounce in the last 90 days']] },
-  { tab: 'Catch-all, fake', to: 'jonas47k@oakmere.example', kind: 'Catch-all domain', m: 'stop', mark: 'STOP', sub: '88% RISK', verdict: 'Do not send', risk: '88% bounce risk',
-    ev: [['Mail server', 'Accepts every address'], ['Name pattern', 'Does not match any used here'], ['Public trace', 'None found'], ['Past delivery', 'Bounced for another sender']] },
-  { tab: 'Clear yes', to: 'priya.raman@harborline.example', kind: 'Normal domain', m: 'send', mark: 'SEND', sub: '1% RISK', verdict: 'Send', risk: '1% bounce risk',
-    ev: [['Random address', 'Refused, so its answers mean something'], ['Mail server', '250 2.1.5 OK'], ['Provider', 'Google Workspace'], ['Flags', 'None']] },
-  { tab: 'Not provable', to: 'elena.fischer@tidewell.example', kind: 'Catch-all domain', m: 'caution', mark: 'CARE', sub: 'NO CHARGE', verdict: 'Send with caution', risk: '16% bounce risk',
-    ev: [['Mail server', 'Accepts every address'], ['Name pattern', 'Matches this company'], ['Public trace', 'None found'], ['Cost', 'Free, because we could not decide']] },
+/* ---------- The product window: a sample list being checked ---------- */
+const LABEL = { send: 'Send', caution: 'Send with caution', stop: 'Do not send' };
+const rows = [
+  ['maya.torres@northfield.example', 'send', 4, [['Name pattern', 'first.last, as used at this company'], ['Public trace', 'Listed on the company website'], ['Past delivery', 'No bounce in the last 90 days']]],
+  ['jonas47k@oakmere.example', 'stop', 88, [['Name pattern', 'Does not match any used here'], ['Public trace', 'None found'], ['Past delivery', 'Bounced for another sender']]],
+  ['priya.raman@harborline.example', 'send', 1, [['Mail server', '250 2.1.5 OK'], ['Random address test', 'Refused, so the yes is real'], ['Provider', 'Google Workspace']]],
+  ['elena.fischer@tidewell.example', 'caution', 16, [['Name pattern', 'Matches this company'], ['Public trace', 'None found'], ['Cost', 'Free, because we could not decide']]],
+  ['omar.haddad@copperleaf.example', 'send', 3, [['Name pattern', 'first.last, as used at this company'], ['Public trace', 'Conference speaker page'], ['Past delivery', 'No bounce in the last 90 days']]],
+  ['old.account@pinegate.example', 'stop', 98, [['Mail server', '550 5.1.1 No such mailbox'], ['Domain', 'Working mail servers'], ['Provider', 'Microsoft 365']]],
+  ['sofia.rossi@brightloom.example', 'send', 2, [['Mail server', '250 2.1.5 OK'], ['Random address test', 'Refused, so the yes is real'], ['Provider', 'Google Workspace']]],
 ];
-const box = $('mail'), env = $('env'), slip = $('slip'), mark = $('cancel');
-$('pick').innerHTML = mails.map((m, i) => `<button data-i="${i}">${m.tab}</button>`).join('');
-$('c1').setAttribute('font-size', 32);
-const fill = i => {
-  const x = mails[i];
-  $('to').textContent = x.to; $('kind').textContent = x.kind; $('verdict').textContent = x.verdict; $('risk').textContent = x.risk;
-  $('c1').textContent = x.mark; $('c2').textContent = x.sub;
-  $('ev').innerHTML = x.ev.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  box.className = 'mail m-' + x.m;
-  [...$('pick').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-};
-// Hold the slip at its tallest sample, so the page never jumps
-let widthWas = 0, now = 0;
-const hold = () => { if (box.clientWidth === widthWas) return; widthWas = box.clientWidth; const keep = now; slip.style.minHeight = ''; slip.style.minHeight = Math.max(...mails.map((_, i) => { fill(i); return slip.offsetHeight; })) + 'px'; fill(keep); };
-
-let run = 0, live = [];
-const go = (el, frames, ms, more = {}) => { const a = el.animate(frames, { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards', ...more }); live.push(a); return a; };
-const show = async (i, first) => {
-  const me = ++run, stale = () => me !== run;
-  live.forEach(a => a.cancel()); live = [];
-  if (still) { now = i; fill(i); return; }
-  if (!first) {
-    const out = [go(env, [{}, { transform: 'translate(46%,-30%) rotate(14deg)', opacity: 0 }], 300, { easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'both' }), go(slip, [{}, { transform: 'translateY(30px)', opacity: 0 }], 200, { fill: 'both' })];
-    await wait(290); if (stale()) return;
-    out.forEach(a => a.cancel());
-  }
-  now = i; fill(i);
-  const rows = [...$('ev').children], text = mails[i].to, to = $('to');
-  go(env, [{ transform: 'translate(-60%,22%) rotate(-13deg)', opacity: 0 }, { transform: 'translate(2%,-1%) rotate(1.500deg)', opacity: 1, offset: .75 }, { transform: 'none' }], 560);
-  const typing = 380, each = 24, read = typing + text.length * each;
-  // The slip feeds out like a receipt, one line of evidence at a time
-  const full = slip.offsetHeight, head = rows[0].offsetTop, feed = 230;
-  go(slip, [{ clipPath: `inset(0 0 ${full}px 0)` }, ...rows.map((r, k) => ({ clipPath: `inset(0 0 ${Math.max(0, full - r.offsetTop - r.offsetHeight)}px 0)`, easing: 'steps(6)' })), { clipPath: 'inset(0 0 0 0)' }], feed * (rows.length + 1), { delay: read, easing: 'linear' });
-  const done = read + feed * (rows.length + 1);
-  [$('verdict'), $('risk')].forEach(e => go(e, [{ opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'none' }], 240, { delay: done + 120 }));
-  go(mark, [{ opacity: 0, transform: 'rotate(-26deg) scale(2.4)' }, { opacity: 1, transform: 'rotate(-7deg) scale(.93)', offset: .7 }, { opacity: 1, transform: 'rotate(-8deg) scale(1)' }], 300, { delay: done, easing: 'cubic-bezier(.5,0,.9,.5)' });
-  to.textContent = ''; to.style.minHeight = '1.6em'; to.classList.add('caret');
-  await wait(typing);
-  for (let k = 1; k <= text.length; k++) { if (stale()) return; to.textContent = text.slice(0, k); await wait(each - 4); }
-  to.classList.remove('caret');
-  await wait(Math.max(0, done - read + 200)); if (stale()) return;
-  go(env, [{ transform: 'none' }, { transform: 'translateY(7px) rotate(-.7deg)' }, { transform: 'translateY(-2px) rotate(.3deg)' }, { transform: 'none' }], 260); // the envelope takes the hit
-  box.classList.add('fly');
-};
-let auto = !still, busy = false;
-const heroView = watch(box);
-const loop = async () => {
-  await show(0, true); await wait(3600);
-  while (auto) { if (paused || !heroView.on || document.hidden) { await wait(400); continue; } await show((now + 1) % mails.length); if (auto) await wait(3600); }
-};
-$('pick').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; auto = false; slip.setAttribute('aria-live', 'polite'); show(+b.dataset.i); };
-$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play motion' : 'Pause motion'; };
-hold(); const heldBy = new ResizeObserver(hold); heldBy.observe(box); document.fonts?.ready.then(() => { widthWas = 0; if (!still) return; hold(); });
-still ? fill(0) : loop();
-if (!still && matchMedia('(hover:hover)').matches) {
-  const hero = box.closest('.hero');
-  hero.addEventListener('pointermove', e => { const b = box.getBoundingClientRect(); box.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 7 + 'deg'); box.style.setProperty('--rx', -((e.clientY - b.top) / b.height - .5) * 6 + 'deg'); });
-  hero.addEventListener('pointerleave', () => { box.style.setProperty('--rx', '0deg'); box.style.setProperty('--ry', '0deg'); });
-}
-
-// Stamp perforations
-let p = '';
-for (let x = 2; x <= 98; x += 8) p += `<circle cx="${x}" cy="2" r="2.6"/><circle cx="${x}" cy="118" r="2.6"/>`;
-for (let y = 10; y <= 112; y += 8.3) p += `<circle cx="2" cy="${y}" r="2.6"/><circle cx="98" cy="${y}" r="2.6"/>`;
-$('perf').innerHTML = p;
-
-/* ---------- 40 domains, 22 of them catch-all: they turn over one by one ---------- */
-const grid = $('grid');
-grid.innerHTML = Array.from({ length: 40 }, (_, i) => `<svg class="${i < 22 ? 'on' : ''}" style="--i:${i}" viewBox="0 0 40 28"><rect width="40" height="28" rx="2" fill="currentColor"/><path d="m1 2 19 14L39 2" fill="none" stroke="var(--bg)" stroke-width="2"/></svg>`).join('');
-if (!still && grid.getBoundingClientRect().top > innerHeight) { grid.classList.add('wait'); watch(grid, () => { grid.classList.remove('wait'); grid.classList.add('run'); }); }
-
-/* ---------- Addresses travel the steps. Easy ones leave early. ---------- */
+const goal = { send: 714, caution: 192, stop: 334 }, total = 1240;
+const evidence = i => { const [who, act, risk, ev] = rows[i], w = $('wev'); w.innerHTML = `<h4>${who}</h4><span class="pill ${act}">${LABEL[act]}</span><p class="big">${risk}%</p><small>bounce risk</small><div class="meter" style="--c:var(--${act})"><i style="width:${risk}%"></i></div><ul>${ev.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join('')}</ul>`; w.classList.remove('swap'); void w.offsetWidth; w.classList.add('swap'); };
+const table = (done, sel) => { $('wrows').innerHTML = rows.map(([who, act, risk], i) => `<div class="${i === sel ? 'sel' : ''} ${i === done - 1 && i === sel ? 'new' : ''}"><span>${who}</span>${i < done ? `<span class="pill ${act}">${LABEL[act]}</span><em>${risk}%</em>` : '<span class="pill wait">Checking</span><em></em>'}</div>`).join(''); };
+const progress = k => { for (const a in goal) $('n-' + a).textContent = n(Math.round(goal[a] * k)); $('wfill').style.transform = `scaleX(${k})`; $('wprog').textContent = k < 1 ? `Checked ${n(Math.round(total * k))} of ${n(total)}` : `${n(total)} addresses, done`; };
+table(rows.length, 0); evidence(0); progress(1);
 if (!still) {
-  const steps = $('steps'), lis = [...steps.children], view = watch(steps), fate = $('fate');
-  const runner = document.createElement('div'); runner.className = 'runner'; runner.setAttribute('aria-hidden', 'true'); steps.after(runner);
-  const trips = [[0, 'info@gmial.com', 'typo found, stopped here', 0], [4, 'maya.torres@northfield.example', 'evidence found, safe to send', 1], [1, 'sam@no-mail-here.example', 'domain cannot receive mail', 0], [3, 'priya.raman@harborline.example', 'mail server confirmed it', 1]];
-  const dot = i => { const l = lis[i], flat = getComputedStyle(steps).borderInlineStartStyle === 'none' || parseFloat(getComputedStyle(steps).borderInlineStartWidth) === 0; const x = steps.offsetLeft, y = steps.offsetTop; return flat ? [x + l.offsetLeft - 12, y - 50] : [x - 24, y + l.offsetTop - 2]; };
-  const at = ([x, y], extra = '') => `translate(${x}px,${y}px) ${extra}`;
+  let on = true; inView($('scene'), v => { on = v; });
   (async () => {
-    for (let n = 0; ; n = (n + 1) % trips.length) {
-      while (paused || !view.on || document.hidden) await wait(400);
-      const [end, who, what, ok] = trips[n];
-      runner.innerHTML = '<svg viewBox="0 0 44 31"><rect width="44" height="31" rx="3" fill="#fff"/><path d="m1 2 21 16L43 2" fill="none" stroke="#c4126a" stroke-width="2.5"/></svg>';
-      fate.textContent = who;
-      for (let i = 0; i <= end; i++) {
-        const a = i ? dot(i - 1) : [dot(0)[0] - 40, dot(0)[1]], b = dot(i), up = a[1] === b[1] ? -14 : 0;
-        await runner.animate([{ transform: at(a), opacity: i ? 1 : 0 }, { transform: at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + up], 'rotate(6deg)'), opacity: 1 }, { transform: at(b), opacity: 1 }], { duration: i ? 620 : 380, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).finished;
-        lis[i].classList.add('at'); await wait(260);
-      }
-      fate.textContent = `${who}: ${what}`;
-      const b = dot(end);
-      runner.innerHTML = `<svg viewBox="0 0 44 31"><rect width="44" height="31" rx="3" fill="${ok ? '#ff9ccb' : '#8a5a90'}"/><path d="${ok ? 'm12 16 7 7 13-15' : 'm15 9 14 14m0-14L15 23'}" fill="none" stroke="#2e0b33" stroke-width="4"/></svg>`;
-      await runner.animate([{ transform: at(b, 'scale(1.35)') }, { transform: at(b) }], { duration: 260, fill: 'forwards' }).finished;
-      await wait(1500);
-      await runner.animate([{ transform: at(b), opacity: 1 }, { transform: at([b[0] + (ok ? 90 : 14), b[1] + (ok ? -36 : 60)], ok ? 'rotate(-10deg)' : 'rotate(38deg)'), opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' }).finished;
-      lis.forEach(l => l.classList.remove('at'));
+    await wait(1600);
+    for (;;) {
+      while (!on || document.hidden) await wait(300);
+      const t0 = performance.now(), ms = rows.length * 950; let run = true;
+      const tick = now => { const k = Math.min(1, (now - t0) / ms); progress(k); if (k < 1 && run) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      table(0, -1);
+      for (let i = 0; i < rows.length; i++) { await wait(950); table(i + 1, i); evidence(i); }
+      run = false; progress(1); await wait(1800);
+      for (const i of [0, 3, 1]) { table(rows.length, i); evidence(i); await wait(2600); }
     }
   })();
 }
 
-/* ---------- Risk slider over a sample list of 240 ---------- */
-let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const risks = Array.from({ length: 240 }, (_, i) => i < 138 ? 1 + rnd() * 4 : i < 180 ? 5 + rnd() * 20 : 99).map(Math.round).sort((a, b) => a - b);
-$('dots').innerHTML = risks.map(r => `<i class="${r > 90 ? 'no' : ''}"></i>`).join('');
-const cells = [...$('dots').children], slider = $('limit');
-let shown = 0;
-const lab = () => {
-  const lim = +slider.value, k = risks.filter(r => r <= lim), from = Math.min(shown, k.length);
-  cells.forEach((c, i) => { c.style.transitionDelay = still ? '' : Math.min(300, Math.abs(i - from) * 5) + 'ms'; c.classList.toggle('in', risks[i] <= lim); });
-  shown = k.length;
-  $('rv').textContent = lim + '%'; $('ln').textContent = k.length; $('lb').textContent = Math.round(k.reduce((s, r) => s + r / 100, 0));
-};
-slider.oninput = e => { touched = touched || e.isTrusted; lab(); };
-let touched = false, swept = false; lab();
-if (!still) watch(document.querySelector('.lab'), async () => { if (swept) return; swept = true; for (const v of [6, 8, 10, 12, 14, 16, 18, 20, 18, 15, 12, 10]) { await wait(170); if (touched || paused) return; slider.value = v; lab(); } });
+/* ---------- Test chart: undecided answers out of addresses checked ---------- */
+$('bars').innerHTML = [['A', 59, 76], ['B', 59, 80], ['C', 47, 80], ['D', 46, 80], ['E', 45, 80], ['F', 43, 80]].map(([t, u, of]) => { const v = Math.round(u * 100 / of); return `<div title="${u} of ${of} addresses"><span>Tool ${t}</span><i><i style="width:${v}%"></i></i><b>${v}%</b></div>`; }).join('');
 
-/* ---------- Prices count up as they arrive ---------- */
-if (!still) document.querySelectorAll('.packs b').forEach(b => {
-  const end = +b.textContent.slice(1); let done = false;
-  watch(b, () => { if (done) return; done = true; const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 700); b.textContent = '$' + Math.round(end * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
-});
+/* ---------- Risk limit against reach, on a sample list ---------- */
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const risks = Array.from({ length: 906 }, (_, i) => Math.round(i < 714 ? 1 + rnd() * 4 : 5 + 22 * rnd() ** 1.4)).sort((a, b) => a - b);
+const reach = lim => risks.filter(r => r <= lim).length, bounces = lim => risks.reduce((s, r) => r <= lim ? s + r / 100 : s, 0);
+const svg = $('curve'), slider = $('limit');
+const plot = () => {
+  const W = svg.clientWidth, H = svg.clientHeight, L = 44, B = 28, lim = +slider.value, x = v => L + (v - 1) / 29 * (W - L - 10), y = v => 12 + (H - B - 12) * (1 - v / 1000);
+  const pts = Array.from({ length: 30 }, (_, i) => [x(i + 1), y(reach(i + 1))]), path = p => p.map(([a, b], i) => (i ? 'L' : 'M') + a.toFixed(1) + ' ' + b.toFixed(1)).join('');
+  const on = pts.slice(0, lim), [cx, cy] = on[on.length - 1], right = cx > W - 130;
+  svg.innerHTML = [0, 250, 500, 750, 1000].map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e0d9de"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${n(v)}</text>`).join('') +
+    [1, 10, 20, 30].map(v => `<text x="${x(v)}" y="${H - 4}" text-anchor="${v === 30 ? 'end' : 'middle'}">${v}%</text>`).join('') +
+    `<path d="${path(on)}L${cx} ${y(0)}L${L} ${y(0)}z" fill="#d81e5b" opacity=".12"/><path d="${path(pts)}" fill="none" stroke="#bfb5bc" stroke-width="2"/><path d="${path(on)}" fill="none" stroke="#d81e5b" stroke-width="3" stroke-linejoin="round"/>
+     <line x1="${cx}" x2="${cx}" y1="${cy}" y2="${y(0)}" stroke="#d81e5b" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="8" fill="#d81e5b" stroke="#f6f4f5" stroke-width="3"/><text x="${cx + (right ? -14 : 14)}" y="${cy + 30}" text-anchor="${right ? 'end' : 'start'}" style="font-size:15px;font-weight:600;fill:#141014">${n(reach(lim))} addresses</text>`;
+  $('rv').textContent = lim + '%'; $('ln').textContent = n(reach(lim)); $('lb').textContent = n(Math.round(bounces(lim))); slider.style.setProperty('--at', (lim - 1) / 29 * 100 + '%');
+};
+slider.oninput = plot; const po = new ResizeObserver(plot); po.observe(svg);
+
+/* ---------- How many addresses each stage still has to settle (example) ---------- */
+$('funnel').innerHTML = [['Clean up', 10000, 'Duplicates, bad formats, typos and throwaway addresses go first.'], ['Domain', 9400, 'Can it receive mail at all, and who hosts it?'], ['Mail server', 9100, 'Read by each provider’s own rules, with a random address as a control.'], ['Catch-all evidence', 3600, 'Name patterns, public traces and past bounces form one risk.'], ['Not provable', 500, 'We say so, and you do not pay.']]
+  .map(([t, v, d]) => `<li><div class="col"><i style="height:${v / 100}%;--w:${v / 100}%"><b>${n(v)}</b></i></div><h3>${t}</h3><p>${d}</p></li>`).join('');
+
+/* ---------- Code samples ---------- */
+const code = {
+  cURL: 'curl https://api.catchverify.com/v1/check \\\n  -H "Authorization: Bearer $KEY" \\\n  -d email=maya.torres@northfield.example',
+  Node: 'const res = await fetch("https://api.catchverify.com/v1/check", {\n  method: "POST",\n  headers: { Authorization: `Bearer ${KEY}` },\n  body: new URLSearchParams({ email })\n});\nconst { action, evidence } = await res.json();',
+  Python: 'import requests\n\nres = requests.post(\n    "https://api.catchverify.com/v1/check",\n    headers={"Authorization": f"Bearer {KEY}"},\n    data={"email": email})',
+};
+let lang = 'cURL';
+const tabs = () => { $('tabs').innerHTML = Object.keys(code).map(k => `<button role="tab" aria-selected="${k === lang}" data-l="${k}">${k}</button>`).join('') + '<button class="cp" id="cp">Copy</button>'; $('src').textContent = code[lang]; };
+$('tabs').onclick = e => { const l = e.target.dataset.l; if (l) { lang = l; tabs(); $('tabs').querySelector('[aria-selected=true]').focus(); } else if (e.target.id === 'cp') navigator.clipboard?.writeText(code[lang]).then(() => { e.target.textContent = 'Copied'; setTimeout(tabs, 1400); }, () => { e.target.textContent = 'Copy blocked'; }); };
+tabs();
 }
