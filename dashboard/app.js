@@ -4,12 +4,16 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const n = x => x.toLocaleString('en-US'), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '0%';
 const date = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const ACTIONS = { send: 'Send', caution: 'Send with caution', stop: 'Do not send', pending: 'Waiting for server' };
-const shapes = { // shape as well as colour, so the action never relies on colour alone
-  send: '<circle cx="9" cy="9" r="8" fill="var(--c)"/><path d="m5.2 9.2 2.6 2.6 5-5.4" fill="none" stroke="#fff" stroke-width="2"/>',
-  caution: '<path d="M9 1.2 17.4 16H.6z" fill="var(--c)"/><path d="M9 6.4v4.8M9 13v1.4" stroke="#141014" stroke-width="2"/>',
-  stop: '<path d="M5.5 1h7L17 5.500v7L12.500 17h-7L1 12.500v-7z" fill="var(--c)"/><path d="m6 6 6 6m0-6-6 6" stroke="#fff" stroke-width="2"/>',
-  pending: '<circle cx="9" cy="9" r="7" fill="none" stroke="var(--c)" stroke-width="2"/><path d="M9 5v4l3 2" fill="none" stroke="var(--c)" stroke-width="2"/>' };
-const act = a => `<span class="act a-${a}"><svg viewBox="0 0 18 18" aria-hidden="true">${shapes[a]}</svg>${ACTIONS[a]}</span>`;
+/* The mark as an icon: dot in place, dot loose, ring struck out. Shape as well as colour tells them apart. */
+const OPENING = 'M17.7 6.7A8 8 0 1 0 17.7 17.3';
+const glyph = a => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${a === 'stop' ? '<circle cx="12" cy="12" r="8" fill="none" stroke="var(--c)" stroke-width="3.2"/><path d="m6.5 17.5 11-11" stroke="var(--c)" stroke-width="3.2"/>'
+  : `<path d="${OPENING}" fill="none" stroke="var(--c)" stroke-width="3.4" ${a === 'caution' ? 'stroke-dasharray="4.6 2.6"' : ''}/>${a === 'pending' ? '' : '<circle cx="20" cy="12" r="2.7" fill="var(--c)"/>'}`}</svg>`;
+const act = a => `<span class="act a-${a}">${glyph(a)}${ACTIONS[a]}</span>`;
+const loader = '<svg class="gl orb" viewBox="0 0 24 24" aria-hidden="true"><path d="' + OPENING + '" fill="none" stroke="currentColor" stroke-width="3.4" opacity=".35"/><circle cx="20" cy="12" r="2.8" fill="var(--accent)"/></svg>';
+/* The evidence ring: one arc for each fact. The dot stands in the opening when we are sure. */
+const SHIFT = { send: 0, caution: 15, stop: 34, pending: 34 }, OPEN = .6;
+const arc = (r, a, b) => { const at = t => `${(100 + r * Math.cos(t)).toFixed(2)} ${(100 + r * Math.sin(t)).toFixed(2)}`; return `M${at(a)}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${at(b)}`; };
+const ring = r => { const f = r.facts, span = (6.2832 - 2 * OPEN) / f.length; return `<svg class="ring" viewBox="0 0 200 200" role="img" aria-label="${ACTIONS[r.action]}${r.risk == null ? '' : `, ${r.risk}% bounce risk`}">${f.map((v, i) => `<path d="${arc(76, OPEN + i * span + (i ? .045 : 0), OPEN + (i + 1) * span - (i < f.length - 1 ? .045 : 0))}" fill="none" stroke-width="26" stroke="var(--${v > 0 ? 'ink' : v < 0 ? 'stop' : 'faint'})"/>`).join('')}<circle class="d a-${r.action}" cx="176" cy="100" r="19" fill="var(--c)" style="transform:translateX(${SHIFT[r.action]}px)"/><text x="96" y="${r.risk == null ? 114 : 107}" text-anchor="middle" font-size="42">${r.risk == null ? '?' : r.risk + '%'}</text>${r.risk == null ? '' : '<text class="cap" x="96" y="126" text-anchor="middle" font-size="12">bounce risk</text>'}</svg>`; };
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Rolls a number from what it shows now to its new value. */
 const roll = (el, to, show = n) => {
@@ -22,11 +26,10 @@ const count = rows => rows.reduce((c, r) => (c[r.action]++, c), { send: 0, cauti
 const bar = c => `<div class="bar" role="img" aria-label="${Object.keys(c).filter(k => c[k]).map(k => `${ACTIONS[k]} ${c[k]}`).join(', ')}">${Object.keys(c).filter(k => c[k]).map(k => `<i class="a-${k}" style="flex:${c[k]}"></i>`).join('')}</div>`;
 const flags = f => f.map(x => `<span class="flag">${esc(x)}</span>`).join('');
 const legend = (keys = ['send', 'caution', 'stop']) => `<div class="legend">${keys.map(k => `<span class="a-${k}"><i class="dot"></i>${ACTIONS[k]}</span>`).join('')}</div>`;
-const slip = r => `<div class="slip"><h2>${esc(r.email)}</h2>
-  <div class="top">${act(r.action)}${r.risk == null ? '' : `<span><b class="num">${r.risk}%</b> bounce risk</span>`}</div><p>${esc(r.reason)}</p>
-  <dl><div><dt>Mailbox</dt><dd>${esc(r.mailbox)}</dd></div><div><dt>Mail provider</dt><dd>${esc(r.provider)}</dd></div>
-  ${r.evidence.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
-  ${r.flags.length ? `<div><dt>Flags</dt><dd>${flags(r.flags)}</dd></div>` : ''}
+const slip = r => `<div class="slip"><h2>${esc(r.email)}</h2><div class="ringbox">${ring(r)}</div>
+  <div class="top">${act(r.action)}<p>${esc(r.reason)}</p></div>
+  <dl>${r.evidence.map(([k, v], i) => `<div><dt><i class="sg s${r.facts[i]}"></i>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  <dl class="meta"><div><dt>Mailbox</dt><dd>${esc(r.mailbox)}</dd></div><div><dt>Mail provider</dt><dd>${esc(r.provider)}</dd></div>${r.flags.length ? `<div><dt>Flags</dt><dd>${flags(r.flags)}</dd></div>` : ''}
   <div><dt>Credits</dt><dd>${r.charged ? '1 credit' : 'Free, because we did not decide this one'}</dd></div></dl></div>`;
 let toastTimer;
 const toast = t => { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; ($('dialog[open]') || document.body).append(e); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.remove(), 3500); };
@@ -37,8 +40,8 @@ const nav = { overview: 'Overview', check: 'Check', lists: 'Lists', api: 'API', 
 
 const askForm = (value = '') => `<div class="ask"><h2><label for="email">Check one address</label></h2>
   <form id="ask"><input id="email" name="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="name@company.com" value="${esc(value)}"><button class="btn">Check</button></form>
-  <div class="try"><span style="padding:6px 0">Sample addresses:</span>${API.examples.map(e => `<button class="link" data-try="${esc(e.email)}">${esc(e.email)}</button>`).join('')}</div></div>`;
-const listTable = ls => `<table class="click stack"><thead><tr><th>List</th><th>Addresses</th><th style="width:30%">Result</th><th>Safe to send</th><th>Added</th></tr></thead><tbody>${ls.map(l => {
+  <div class="try"><span style="width:100%">Sample addresses:</span>${API.examples.map(e => `<button class="link" data-try="${esc(e.email)}">${esc(e.email)}</button>`).join('')}</div></div>`;
+const listTable = ls => `<table class="click stack lists"><thead><tr><th>List</th><th>Addresses</th><th style="width:30%">Result</th><th>Safe to send</th><th>Added</th></tr></thead><tbody>${ls.map(l => {
   const c = count(l.rows);
   return `<tr data-go="list-${l.id}"><td><a class="open" href="#list-${l.id}" style="text-decoration:none">${esc(l.name)}</a></td><td class="num">${n(l.rows.length)}</td><td>${bar(c)}</td><td class="num hide">${c.pending ? 'Waiting' : `${n(c.send)} (${pct(c.send, l.rows.length)})`}</td><td class="hide">${date(l.date)}</td></tr>`; }).join('')}</tbody></table>`;
 
@@ -51,7 +54,8 @@ const views = {
     <div class="kpis num"><div><b>${n(all.length)}</b><span>Checked in 14 days</span></div><div><b>${pct(c.send, all.length)}</b><span>Safe to send</span></div><div><b>${pct(decided, ca.length)}</b><span>Catch-alls decided, of ${n(ca.length)}</span></div><div><b>${n(free)}</b><span>Not charged</span></div></div>
     <section class="box"><h2>Addresses checked each day</h2>${legend()}<div class="chart" id="chart"><svg role="img" aria-label="Addresses checked each day, by action. The table below has every number."></svg></div>
     <details><summary class="small mute" style="cursor:pointer;padding:10px 0">Show as a table</summary><div class="scroll"><table class="num small"><thead><tr><th>Day</th><th>Send</th><th>Caution</th><th>Do not send</th><th>Total</th></tr></thead><tbody>${days.map(d => { const k = count(d.rows); return `<tr><td>${date(d.date)}</td><td>${n(k.send)}</td><td>${n(k.caution)}</td><td>${n(k.stop)}</td><td>${n(d.rows.length)}</td></tr>`; }).join('')}</tbody></table></div></details></section>
-    <section class="box"><h2>Recent lists</h2>${listTable(API.lists().slice(0, 4))}</section>`;
+    <section class="pair"><div class="box"><h2>Recent lists</h2>${listTable(API.lists().slice(0, 4))}</div>
+    <div class="box"><h2>Catch-alls decided, by provider</h2><div class="hbars">${[...new Set(ca.map(r => r.provider))].map(p => { const x = ca.filter(r => r.provider === p), d = x.filter(r => r.action !== 'caution').length; return [p, d / x.length, d, x.length]; }).sort((a, b) => b[1] - a[1]).map(([p, k, d, t]) => `<div title="${n(d)} of ${n(t)}"><span>${esc(p)}</span><b>${Math.round(k * 100)}%</b><i><i style="width:${k * 100}%"></i></i><small>${n(d)} of ${n(t)}</small></div>`).join('')}</div></div></section>`;
     drawChart(days);
   },
   check() {
@@ -70,12 +74,14 @@ const views = {
     const all = [...new Set(l.rows.flatMap(r => r.flags))].sort();
     main.innerHTML += `<div class="head"><div><a class="mute" href="#lists">All lists</a><h1>${esc(l.name)}</h1><p class="mute">${n(l.rows.length)} addresses checked ${date(l.date)}. ${n(l.duplicates)} ${l.duplicates === 1 ? "duplicate" : "duplicates"} removed, free of charge.</p></div></div>
     ${bar(c)}<div style="height:22px"></div>
-    <div class="plan">${waiting ? `<div style="grid-column:1/-1"><h2>${n(c.pending)} addresses passed the first checks</h2><p style="margin-top:6px">They need a mailbox check before you can send. That starts when the server is connected. ${n(c.stop)} were stopped here already.</p><div class="row" style="margin-top:14px"><button class="btn" data-export="all">Copy results</button>${dl('all')}</div></div>` : `<div><h2><label for="risk">Include addresses with a bounce risk up to <span class="num" id="riskv">5%</span></label></h2><input type="range" id="risk" min="1" max="30" value="5"><p class="mute small" style="margin-top:8px">Raise it to reach more catch-all addresses. Role addresses are included when their risk fits. Full mailboxes and mailboxes that do not exist stay out.</p></div>
-    <div><div class="out num"><div><b id="pn"></b>addresses to send</div><div><b id="pb"></b>bounces expected, <span id="pr"></span></div></div><div class="row" style="margin-top:18px"><button class="btn" data-export="plan">Copy these addresses</button>${dl('plan')}</div></div>`}</div>
+    <div class="plan">${waiting ? `<div style="grid-column:1/-1"><h2>${n(c.pending)} addresses passed the first checks</h2><p style="margin-top:6px">They need a mailbox check before you can send. That starts when the server is connected. ${n(c.stop)} were stopped here already.</p><div class="row" style="margin-top:14px"><button class="btn" data-export="all">Copy results</button>${dl('all')}</div></div>` : `<div class="planhead"><div><h2><label for="risk">Who gets your email?</label></h2><p class="mute">Every dot is an address, placed by its bounce risk. Drag the line.</p></div><div class="row"><button class="btn" data-export="plan">Copy addresses</button>${dl('plan')}</div></div>
+    <div class="swarm"><canvas id="swarm" aria-hidden="true"></canvas><input type="range" id="risk" min="1" max="30" value="5" aria-label="Highest bounce risk to include, in percent"><div class="flagline" id="line"><b id="riskv"></b></div></div>
+    <div class="out"><div><b id="pn"></b>addresses to send</div><div><b id="pb"></b>bounces to expect</div><div><b id="pr"></b>average risk</div></div>`}</div>
     <section class="box"><h2>Every result</h2><div class="chips" id="chips"></div><div class="tools"><input id="q" type="search" placeholder="Search address or reason" aria-label="Search address or reason"><select id="flag" aria-label="Flag"><option value="">All flags</option>${all.map(f => `<option>${esc(f)}</option>`).join('')}</select></div>
-    <table class="click stack"><thead><tr><th style="width:44%">Address and reason</th><th>Action</th><th><button class="link" id="sort" style="font-weight:600">Bounce risk</button></th><th>Provider</th><th>Flags</th></tr></thead><tbody id="rows"></tbody></table><div class="pager" id="pager"></div></section>`;
+    <table class="click stack lists"><thead><tr><th style="width:44%">Address and reason</th><th>Action</th><th><button class="link" id="sort" style="font-weight:600">Bounce risk</button></th><th>Provider</th><th>Flags</th></tr></thead><tbody id="rows"></tbody></table><div class="pager" id="pager"></div></section>`;
     const plan = () => l.rows.filter(r => ['send', 'caution'].includes(r.action) && r.risk <= +$('#risk').value);
-    const drawPlan = () => { if (waiting) return; const p = plan(), b = p.reduce((s, r) => s + r.risk / 100, 0); $('#riskv').textContent = $('#risk').value + '%'; $('#risk').style.setProperty('--at', ($('#risk').value - 1) / 29 * 100 + '%'); roll($('#pn'), p.length); roll($('#pb'), Math.round(b)); $('#pr').textContent = (p.length ? b / p.length * 100 : 0).toFixed(1) + '% of the send'; };
+    const crowd = l.rows.filter(r => ['send', 'caution'].includes(r.action) && r.risk <= 30), paintSwarm = waiting ? null : swarm($('#swarm'), crowd.map(r => r.risk));
+    const drawPlan = () => { if (waiting) return; const p = plan(), b = p.reduce((s, r) => s + r.risk / 100, 0), v = +$('#risk').value; $('#riskv').textContent = v + '%'; $('#line').style.left = v / 30 * 100 + '%'; $('#riskv').className = v > 22 ? 'flip' : ''; roll($('#pn'), p.length); roll($('#pb'), Math.round(b)); $('#pr').textContent = (p.length ? b / p.length * 100 : 0).toFixed(1) + '%'; paintSwarm(v); };
     const pick = () => { const q = st.q.toLowerCase(), r = l.rows.filter(x => (!st.a || x.action === st.a) && (!st.f || x.flags.includes(st.f)) && (!q || (x.email + ' ' + x.reason).toLowerCase().includes(q))); return st.sort ? r.sort((a, b) => (b.risk ?? -1) - (a.risk ?? -1)) : r; };
     const size = 25;
     const draw = () => {
@@ -91,7 +97,7 @@ const views = {
     $('#sort').onclick = () => { st.sort = !st.sort; st.p = 0; draw(); };
     $('#chips').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { st.a = b.dataset.a; st.p = 0; draw(); $(`[data-a="${st.a}"]`).focus(); } };
     $('#pager').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { st.p += +b.dataset.p; draw(); $('#chips').scrollIntoView(); } };
-    $('#rows').onclick = e => { const t = e.target.closest('[data-row]'); if (t) showSlip(l.rows[t.dataset.row]); };
+    $('#rows').onclick = e => { const t = e.target.closest('[data-row]'); if (t) showSlip(l.rows[t.dataset.row], pick()); };
     main.querySelectorAll('[data-export],[data-dl]').forEach(b => b.onclick = () => {
       const rows = (b.dataset.export || b.dataset.dl) === 'plan' ? plan() : l.rows;
       const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // the quote stops spreadsheets running a cell as a formula
@@ -105,7 +111,7 @@ const views = {
     <div id="made"></div><div class="box"><table class="stack"><thead><tr><th>Key</th><th>Ends in</th><th>Created</th><th>Last used</th></tr></thead><tbody>${API.keys.map(k => `<tr><td><b>${esc(k.name)}</b></td><td class="num">${esc(k.tail)}</td><td>${date(k.made)}</td><td class="hide">${esc(k.used)}</td></tr>`).join('')}</tbody></table></div>
     <section class="two"><div><h2 style="margin-bottom:12px">Ask about one address</h2><pre>curl https://api.catchverify.com/v1/check \\
   -H "Authorization: Bearer YOUR_KEY" \\
-  -d email=maya.torres@northfield.example</pre></div><div><h2 style="margin-bottom:12px">Get a decision with reasons</h2><pre>${esc(JSON.stringify({ action: 'send', mailbox: 'exists', bounce_risk: 4, flags: ['catch-all'], evidence: Object.fromEntries(API.examples[0].evidence.map(([k, v]) => [k.toLowerCase().replace(/ /g, '_'), v])) }, null, 2))}</pre></div></section>
+  -d email=maya.torres@northfield.example</pre></div><div><h2 style="margin-bottom:12px">Get a decision with reasons</h2><pre class="wrap">${esc(JSON.stringify({ action: 'send', mailbox: 'exists', bounce_risk: 4, flags: ['catch-all'], evidence: Object.fromEntries(API.examples[0].evidence.map(([k, v]) => [k.toLowerCase().replace(/ /g, '_'), v])) }, null, 2))}</pre></div></section>
     <section><h2>Webhooks</h2><p class="mute">We call your address when a list finishes, so you do not need to keep asking.</p><form id="hook" class="row" style="margin-top:12px"><input id="hookurl" type="url" required placeholder="https://your-app.com/hooks/verify" aria-label="Webhook address" style="flex:1 1 260px;width:auto"><button class="btn alt">Save webhook</button></form></section>`;
     $('#newkey').onclick = () => { const k = 'cv_sample_' + [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); $('#made').innerHTML = `<div class="plan" style="margin-bottom:20px;grid-template-columns:minmax(0,1fr)"><div><h2>Copy your new key now</h2><p class="mute" style="margin:4px 0 12px">It is shown once. In this draft it is a sample and does not open anything.</p><div class="row"><code style="overflow-wrap:anywhere">${k}</code><button class="btn alt" id="ck">Copy key</button></div></div></div>`; $('#ck').onclick = () => copy(k, 'Key copied'); };
     $('#hook').onsubmit = e => { e.preventDefault(); toast('Nothing saved. Webhooks start when the server is connected.'); };
@@ -161,8 +167,50 @@ function drawChart(days) {
   observer = new ResizeObserver(draw); observer.observe(svg);
 }
 
+/* One dot for each address, gathered around its risk. Dots up to the line are dark. */
+function swarm(cv, risks) {
+  const c = cv.getContext('2d'), bins = Array.from({ length: 31 }, (_, r) => risks.filter(x => x === r).length), heat = new Float32Array(31); let lim = 5, busy = 0;
+  const paint = () => {
+    const d = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight, css = getComputedStyle(cv); if (!W) return;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0);
+    const base = H - 26, bw = W / 30, most = Math.max(1, ...bins); let per = 1, s = Math.min(9, bw); while (Math.ceil(most / per) * s > base - 16) { per++; s = Math.min(9, bw / (per + .6)); }
+    for (let r = 1; r <= 30; r++) for (const [col, a] of [[css.borderTopColor, 1 - heat[r]], [css.color, heat[r]]]) { if (a < .02) continue; c.globalAlpha = a; c.fillStyle = col; for (let i = 0; i < bins[r]; i++) { const row = i / per | 0, inRow = Math.min(per, bins[r] - row * per); c.beginPath(); c.arc((r - .5) * bw + (i % per - (inRow - 1) / 2) * s, (base - 6) / 2 + (row % 2 ? 1 : -1) * Math.ceil(row / 2) * s, s * .4, 0, 6.283); c.fill(); } }
+    c.globalAlpha = 1; c.fillStyle = css.borderRightColor; c.fillRect(0, base, W, 1); c.fillStyle = css.borderBottomColor; c.font = '13px "Mona Sans",sans-serif'; [1, 10, 20, 30].forEach(v => { c.textAlign = v === 1 ? 'left' : v === 30 ? 'right' : 'center'; c.fillText(v + '%', v === 1 ? 0 : v === 30 ? W : (v - .5) * bw, H - 5); });
+  };
+  const melt = () => { let go = false; for (let r = 1; r <= 30; r++) { const to = r <= lim ? 1 : 0; heat[r] += (to - heat[r]) * (still ? 1 : .25); if (Math.abs(to - heat[r]) > .01) go = true; else heat[r] = to; } paint(); busy = go && cv.isConnected ? requestAnimationFrame(melt) : 0; };
+  observer = new ResizeObserver(paint); observer.observe(cv);
+  return v => { lim = v; if (!busy) melt(); };
+}
+
 const dl = k => window.self === window.top ? `<button class="btn alt" data-dl="${k}">Download CSV</button>` : ''; // previews block downloads
-function showSlip(r) { const d = $('#slip'); d.innerHTML = `<button class="x" data-close aria-label="Close" autofocus>×</button>${slip(r)}`; d.showModal(); }
+let around = [], here = 0;
+function showSlip(r, rows = [r]) {
+  around = rows; here = rows.indexOf(r); const d = $('#slip');
+  d.innerHTML = `<div class="bar2"><span class="mute small">${n(here + 1)} of ${n(rows.length)}</span><button data-step="-1" aria-label="Previous address" ${here ? '' : 'disabled'}>↑</button><button data-step="1" aria-label="Next address" ${here < rows.length - 1 ? '' : 'disabled'}>↓</button><button data-close aria-label="Close" autofocus>×</button></div>${slip(r)}`;
+  if (!d.open) d.showModal(); land(d);
+}
+/* The dot comes in from outside and stops where the evidence puts it. */
+const land = box => { const d = box.querySelector('.ring .d'); if (d && !still) d.animate([{ transform: 'translateX(70px)', opacity: 0 }, { transform: d.style.transform, opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.3,1.4,.5,1)' }); };
+const stepSlip = by => { const r = around[here + by]; if (r) showSlip(r, around); };
+$('#slip').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); stepSlip(e.key === 'ArrowDown' ? 1 : -1); } });
+
+/* Search across pages, lists and addresses */
+let found = [], mark = 0;
+const look = () => {
+  const q = $('#jq').value.trim().toLowerCase(), hit = t => t.toLowerCase().includes(q);
+  found = [...Object.keys(nav).filter(k => hit(nav[k])).map(k => ['Page', nav[k], () => { location.hash = k; }]), ['Action', 'Upload a list', () => $('#up').showModal()], ...API.lists().filter(l => hit(l.name)).map(l => ['List', l.name, () => { location.hash = 'list-' + l.id; }])].filter(f => hit(f[1]));
+  if (q.length > 1) for (const l of API.lists()) { for (const r of l.rows) { if (found.length > 11) break; if (r.email.includes(q)) found.push([l.name, r.email, () => showSlip(r)]); } }
+  if (q.includes('@')) found.unshift(['Action', 'Check ' + q, () => runCheck(q)]);
+  mark = Math.min(mark, Math.max(0, found.length - 1));
+  $('#jl').innerHTML = found.map(([k, t], i) => `<button data-j="${i}" class="${i === mark ? 'on' : ''}" tabindex="-1"><span>${esc(t)}</span><small>${esc(k)}</small></button>`).join('') || '<p class="empty">Nothing found. Try part of an address or a list name.</p>';
+  $('#jl .on')?.scrollIntoView({ block: 'nearest' });
+};
+const openJump = () => { $('#jq').value = ''; mark = 0; look(); $('#jump').showModal(); $('#jq').focus(); };
+const take = i => { const f = found[i]; $('#jump').close(); f?.[2](); };
+$('#find').onclick = openJump; $('#jq').oninput = () => { mark = 0; look(); };
+$('#jump').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark = (mark + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % Math.max(1, found.length); look(); } else if (e.key === 'Enter') { e.preventDefault(); take(mark); } });
+$('#jl').onclick = e => { const b = e.target.closest('[data-j]'); if (b) take(+b.dataset.j); };
+addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { e.preventDefault(); openJump(); } });
 let shownView = '', fresh = false; // fresh: a check just ran, so its slip prints
 function render() {
   observer?.disconnect();
@@ -173,17 +221,18 @@ function render() {
   views[h](id);
   if (h !== shownView) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); main.querySelectorAll('.kpis b').forEach(b => { const m = b.textContent.match(/^([\d,]+)(%?)$/); if (m) roll(b, +m[1].replace(/,/g, ''), v => n(v) + m[2]); }); }
   shownView = h;
-  if (fresh) { main.querySelector('.slip')?.classList.add('print'); fresh = false; }
+  if (fresh) { const p = main.querySelector('.slip'); if (p) { p.classList.add('print'); land(p); } fresh = false; }
   $('#nav').innerHTML = Object.keys(nav).map(k => `<a href="#${k}" ${k === h || (k === 'lists' && h === 'list') ? 'aria-current="page"' : ''}><svg viewBox="0 0 20 20" aria-hidden="true">${icons[k]}</svg>${nav[k]}</a>`).join('');
   { const c = API.credits(); $('#left').textContent = n(c.left); $('#useb').style.width = c.left / c.bought * 100 + '%'; }
 }
-const runCheck = email => { if (!email.trim()) return toast('Type an address first'); API.check(email); fresh = true; if (location.hash === '#check') render(); else location.hash = 'check'; scrollTo(0, 0); };
+const runCheck = async email => { if (!email.trim()) return toast('Type an address first'); const b = $('#ask .btn'); if (b && !still) { b.innerHTML = loader + 'Checking'; b.disabled = true; await new Promise(r => setTimeout(r, 750)); } API.check(email); fresh = true; if (location.hash === '#check') render(); else location.hash = 'check'; scrollTo(0, 0); };
 const addList = (name, text) => { const l = API.addList(name, text); if (!l) return toast('No email address found in that file'); $('#up').close(); $('#paste').value = ''; location.hash = 'list-' + l.id; };
 
 document.addEventListener('submit', e => { if (e.target.id === 'ask') { e.preventDefault(); runCheck($('#email').value); } });
 document.addEventListener('click', e => {
   const t = e.target, hit = s => t.closest(s);
-  if (hit('[data-try]')) runCheck(hit('[data-try]').dataset.try);
+  if (hit('[data-step]')) stepSlip(+hit('[data-step]').dataset.step);
+  else if (hit('[data-try]')) runCheck(hit('[data-try]').dataset.try);
   else if (hit('[data-upload]')) $('#up').showModal();
   else if (hit('[data-close]') || t.tagName === 'DIALOG') t.closest('dialog').close();
   else if (hit('[data-go]') && !hit('a')) location.hash = hit('[data-go]').dataset.go;

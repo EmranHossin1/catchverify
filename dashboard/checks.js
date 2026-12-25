@@ -12,17 +12,17 @@
     const email = raw.trim().toLowerCase(), [local, domain] = email.split('@');
     const base = { email, provider: 'Not checked yet', charged: false };
     if (!shape.test(email) || local.length > 64 || email.length > 254)
-      return { ...base, action: 'stop', mailbox: 'Does not exist', risk: 100, flags: ['bad format'], reason: 'This is not a valid email address', evidence: [['Format', 'Fails the address format rules']] };
+      return { ...base, action: 'stop', mailbox: 'Does not exist', risk: 100, flags: ['bad format'], reason: 'This is not a valid email address', facts: [-1], evidence: [['Format', 'Fails the address format rules']] };
     const flags = [];
     if (role.has(local)) flags.push('role');
     if (free.has(domain)) flags.push('free');
     const ok = [['Format', 'Valid']];
     if (typo[domain])
-      return { ...base, action: 'stop', mailbox: 'Not provable', risk: 95, flags: [...flags, 'typo'], reason: `Did you mean ${local}@${typo[domain]}?`, evidence: [...ok, ['Domain', `${domain} looks like a typo of ${typo[domain]}`]] };
+      return { ...base, action: 'stop', mailbox: 'Not provable', risk: 95, flags: [...flags, 'typo'], reason: `Did you mean ${local}@${typo[domain]}?`, facts: [1, -1], evidence: [...ok, ['Domain', `${domain} looks like a typo of ${typo[domain]}`]] };
     if (disposable.has(domain))
-      return { ...base, action: 'stop', mailbox: 'Not provable', risk: 90, flags: [...flags, 'disposable'], reason: 'This is a throwaway address', evidence: [...ok, ['Domain', `${domain} is a disposable mail provider`]] };
+      return { ...base, action: 'stop', mailbox: 'Not provable', risk: 90, flags: [...flags, 'disposable'], reason: 'This is a throwaway address', facts: [1, -1], evidence: [...ok, ['Domain', `${domain} is a disposable mail provider`]] };
     return { ...base, action: 'pending', mailbox: 'Not checked yet', risk: null, flags, reason: 'Passed the first checks. The mailbox check needs the server, which is not connected in this draft.',
-      evidence: [...ok, ['Typo', 'None found'], ['Disposable', 'No'], ['Role address', flags.includes('role') ? 'Yes' : 'No'], ['Mail server', 'Waiting for the server to be connected']] };
+      facts: [1, 1, 1, flags.includes('role') ? 0 : 1, 0], evidence: [...ok, ['Typo', 'None found'], ['Disposable', 'No'], ['Role address', flags.includes('role') ? 'Yes' : 'No'], ['Mail server', 'Waiting for the server to be connected']] };
   }
 
   /* Finds the email in each line of a CSV or text file, and drops repeats. */

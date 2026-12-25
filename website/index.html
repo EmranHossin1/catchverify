@@ -3,134 +3,116 @@
 <head>
 <meta charset="utf-8">
 <title>CatchVerify website draft</title>
-<meta name="claude:search" content="Draft marketing website for CatchVerify, an email verification service that decides on catch-all addresses. A clean white page with large type, a live product window on a warm moving gradient, a test chart, a risk slider, code samples, proposed prices and questions.">
+<meta name="claude:search" content="Draft marketing website for CatchVerify, an email verification service that decides on catch-all addresses. Thousands of points form the ring logo, then a field, a test chart and a sorted list as you scroll. Then a clickable product tour, an evidence ring, a draggable risk chart, code, proposed prices and questions.">
 <meta name="description" content="CatchVerify settles the catch-all addresses other tools leave as risky, and shows the evidence for each one. You pay only when it decides.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.5 6.5A9 9 0 1 0 19.5 17.5' fill='none' stroke='%23141014' stroke-width='4'/%3E%3Ccircle cx='14' cy='12' r='3.2' fill='%23d81e5b'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#f5f4f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.7 6.7A8 8 0 1 0 17.7 17.3' fill='none' stroke='%2316121a' stroke-width='4'/%3E%3Ccircle cx='20' cy='12' r='3' fill='%23ec1c78'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 24 24"><path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="currentColor" stroke-width="3.7"/><circle cx="20" cy="12" r="2.8" fill="var(--dot,#ec1c78)"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top" id="top">
-  <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 6.5A9 9 0 1 0 19.5 17.5" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="14" cy="12" r="3.2" fill="#d81e5b"/></svg>CatchVerify</a>
-  <nav aria-label="Main"><a href="#evidence">Product</a><a href="#how">How it works</a><a href="#api">Developers</a><a href="#pricing">Pricing</a></nav>
+  <a class="brand" href="#top"><svg><use href="#mark"/></svg>CatchVerify</a>
+  <nav aria-label="Main" id="menu"><a href="#product">Product</a><a href="#evidence">Evidence</a><a href="#api">Developers</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
   <a class="in" data-app href="../dashboard/index.html">Sign in</a>
   <a class="btn sm" data-app href="../dashboard/index.html">Start free</a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu"><span></span><span></span><b class="vh">Menu</b></button>
 </header>
 
-<main>
-<section class="hero wrap">
-  <h1>Catch-all emails, decided.</h1>
-  <div class="say">
-    <p>Other tools hand back a list full of “risky”. CatchVerify settles those addresses one by one, and shows you the evidence.</p>
-    <div class="acts"><a class="btn" data-app href="../dashboard/index.html">Start with 100 free checks</a><a class="btn ghost" href="#evidence">See how it decides</a></div>
-  </div>
+<main id="main">
+<section class="story" id="story" aria-label="Introduction">
+  <div class="stage"><canvas id="field" aria-hidden="true"></canvas><div class="tags" id="tags"></div></div>
+  <div class="step first"><div>
+    <h1>Catch-all emails, decided.</h1>
+    <p>Many tools hand back a list full of “risky”. CatchVerify settles those addresses one by one, and shows you the evidence.</p>
+    <div class="acts"><a class="btn" data-app href="../dashboard/index.html">Start with 100 free checks</a><a class="text" href="#product">See the product</a></div>
+  </div></div>
+  <div class="step"><div><h2>Some servers say yes to everyone.</h2><p>Real person or invented name, a catch-all server gives the same answer. About 22 of the 40 company domains we tested work this way.</p></div></div>
+  <div class="step"><div><h2>Half the tools we tested stop there.</h2><p>We ran 12 on one list. These six left most of it undecided. Each dot is an address, and each dark dot is a shrug.</p><p class="note">Our own test on December 25, 2026: 40 published and 40 invented addresses, 76 of them for tool A.</p></div></div>
+  <div class="step"><div><h2>We keep going until there is a decision.</h2><p>Every address leaves with one clear action. The few we cannot prove are marked, given a risk, and free.</p><p class="note">Sample list of 1,240 addresses.</p></div></div>
 </section>
 
-<div class="wide"><div class="scene" id="scene">
-  <canvas class="silk" aria-hidden="true"></canvas>
-  <div class="win" role="img" aria-label="The CatchVerify dashboard checking a sample list. Each address gets an action, a bounce risk and evidence.">
-    <div class="wside"><b><svg viewBox="0 0 24 24"><path d="M19.5 6.5A9 9 0 1 0 19.5 17.5" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="14" cy="12" r="3.2" fill="#d81e5b"/></svg>Northfield</b><span>Overview</span><span>Check</span><span class="on">Lists</span><span>API</span><span>Billing</span><span>Team</span></div>
+<section class="tour" id="product">
+  <svg class="bigring" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="#d3126a" stroke-width="3.7"/></svg>
+  <div class="wrap"><div class="intro"><h2>Watch a list turn into a send plan</h2><p>Pick any address in the window to see why it got its answer.</p></div>
+  <div class="win">
+    <div class="wside"><b><svg><use href="#mark"/></svg>Northfield</b><span>Overview</span><span>Check</span><span class="on">Lists</span><span>API</span><span>Billing</span><span>Team</span><div class="wleft"><i></i>17,867 credits left</div></div>
     <div class="wmain">
-      <div class="whead"><div><b>SaaS founders, Nordics.csv</b><small id="wprog"></small></div><span class="wbtn">Export</span></div>
-      <div class="wbar"><i id="wfill"></i></div>
-      <div class="wnums"><div><small>Send</small><b id="n-send"></b></div><div><small>Send with caution</small><b id="n-caution"></b></div><div><small>Do not send</small><b id="n-stop"></b></div></div>
+      <div class="whead"><div><b>SaaS founders, Nordics.csv</b><small id="wprog" class="num"></small></div><button class="again" id="again">Run again</button></div>
+      <div class="split" id="split" aria-hidden="true"></div>
+      <div class="wnums num"><div><small>Send</small><b id="n-send"></b></div><div><small>Caution</small><b id="n-caution"></b></div><div><small>Do not send</small><b id="n-stop"></b></div></div>
       <div class="wrows" id="wrows"></div>
     </div>
-    <div class="wev" id="wev"></div>
-  </div>
-</div></div>
-
-<section class="wrap proof">
-  <div>
-    <h2>We ran 12 tools on the same list. Six left most of it undecided.</h2>
-    <p class="lead">A catch-all server accepts mail for people who do not exist. Standard checks stop there, so you either drop good leads or gamble on bounces.</p>
-  </div>
-  <figure>
-    <figcaption><b>Addresses left undecided</b></figcaption>
-    <div class="bars" id="bars"></div>
-    <p class="note">Our own test on December 25, 2026: 40 published and 40 invented addresses at 40 company domains, 76 of them for tool A. The six tools of twelve with the highest share. About 22 of the 40 domains accept any address.</p>
-  </figure>
+    <div class="wev" id="wev" aria-live="polite"></div>
+  </div></div>
 </section>
 
-<section class="wrap" id="evidence">
-  <div class="intro"><h2>A decision you can check</h2><p class="lead">Same address, two answers. One leaves the work to you.</p></div>
-  <div class="versus">
-    <div class="card plain"><h3>A standard check</h3><p class="mail">maya.torres@northfield.example</p>
-      <dl><div><dt>Status</dt><dd>Accept all</dd></div><div><dt>Score</dt><dd>60</dd></div></dl><p class="end">Send it or drop it? You have to guess.</p></div>
-    <div class="card ours"><h3>CatchVerify</h3><p class="mail">maya.torres@northfield.example</p>
-      <div class="verdict"><span class="pill send">Send</span><span><b>4%</b> bounce risk</span></div>
-      <ul class="ev"><li><b>Name pattern</b><span>first.last, as used at this company</span></li><li><b>Public trace</b><span>Listed on the company website</span></li><li><b>Past delivery</b><span>No bounce in the last 90 days</span></li><li><b>Mail server</b><span>Accepts every address</span></li></ul></div>
-  </div>
+<section class="wrap proof" id="evidence">
+  <div><h2>Not a score. A case.</h2>
+    <p class="lead">Each arc of the ring is one piece of evidence. When enough of them agree, the dot locks in and you have a decision.</p>
+    <div class="cases" id="cases" role="group" aria-label="Sample addresses"></div></div>
+  <div class="dial" id="dial"></div>
 </section>
 
 <section class="wrap risk">
-  <div class="intro"><h2>You set the risk. We show the trade.</h2><p class="lead">Raise the limit to reach more people. See the bounces that come with it before you send.</p></div>
-  <div class="panel">
-    <div class="ctl">
-      <label for="limit">Highest bounce risk to include</label><output id="rv" for="limit">5%</output>
-      <input type="range" id="limit" min="1" max="30" value="5">
-      <div class="two"><div><b id="ln"></b><span>of 1,240 addresses to send</span></div><div><b id="lb"></b><span>expected bounces</span></div></div>
-    </div>
-    <div class="plot"><svg id="curve" role="img" aria-label="Addresses you can send to as the risk limit rises from 1 to 30 percent"></svg></div>
-  </div>
-  <p class="note">Sample list.</p>
+  <div class="intro"><h2>Draw your own line</h2><p class="lead">Every dot is an address, placed by its bounce risk. Drag the line to choose who gets your email.</p></div>
+  <div class="plot"><canvas id="swarm" aria-hidden="true"></canvas><input type="range" id="limit" min="1" max="30" value="5" aria-label="Highest bounce risk to include, in percent"><div class="flagline" id="flagline"><b class="num" id="rv"></b></div></div>
+  <div class="read num"><div><b id="ln"></b><span>addresses you reach</span></div><div><b id="lb"></b><span>bounces to expect</span></div><div><b id="lp"></b><span>average risk of the send</span></div></div>
+  <p class="note">Sample list of 1,240. The 334 addresses marked “do not send” are left out.</p>
 </section>
 
-<section class="wrap" id="how">
-  <div class="intro"><h2>Easy answers first. Hard ones get the full treatment.</h2><p class="lead">Each stage settles what it can and passes on the rest. An example with 10,000 addresses:</p></div>
-  <ol class="funnel" id="funnel"></ol>
+<section class="wrap path">
+  <div class="intro"><h2>Five ways to be sure</h2><p class="lead">Clear cases finish early. Only the hard ones use all five.</p></div>
+  <ol id="path"></ol>
 </section>
 
 <section class="dark" id="api"><div class="wrap dev">
-  <div><h2>One call. The whole answer.</h2><p class="lead">Check sign-ups, enrich your CRM or run a full list. The API returns the same decision and evidence your team sees.</p>
-    <ul class="ticks"><li>Single checks and lists</li><li>Webhooks when a list is done</li><li>Reasons in plain words, not codes</li></ul></div>
-  <div class="code"><div class="tabs" role="tablist" id="tabs"></div><pre tabindex="0"><code id="src"></code></pre><pre tabindex="0" class="res"><code>{
-  "action": "send",
-  "mailbox": "exists",
-  "bounce_risk": 4,
-  "flags": ["catch-all"],
-  "evidence": {
-    "name_pattern": "first.last, used here",
-    "public_trace": "company website",
-    "past_delivery": "no bounce in 90 days"
-  }
-}</code></pre></div>
+  <div><h2>One call returns the whole case</h2><p class="lead">Check a sign-up, clean your CRM or run a full list. Your code gets the same decision and reasons your team sees.</p>
+    <dl><div><dt>action</dt><dd>What to do: send, caution or stop</dd></div><div><dt>bounce_risk</dt><dd>0 to 100. Higher is always worse</dd></div><div><dt>evidence</dt><dd>Plain words, not codes</dd></div></dl></div>
+  <div class="code"><div class="tabs"><div role="tablist" id="tabs" aria-label="Language"></div><button id="cp">Copy</button><button class="runb" id="runb"><svg class="orb"><use href="#mark"/></svg>Run</button></div>
+    <pre tabindex="0"><code id="src"></code></pre><pre tabindex="0" class="res" id="res"></pre></div>
 </div></section>
 
 <section class="wrap" id="pricing">
-  <div class="intro"><h2>Pay when we decide</h2><p class="lead">If we cannot settle an address, it is free. Credits never expire.</p></div>
+  <div class="intro"><h2>No decision, no charge</h2><p class="lead">Buy checks once and use them whenever you like. Credits never expire.</p></div>
   <div class="prices">
     <div><h3>Free</h3><b>$0</b><p>100 checks every month</p><a class="btn ghost" data-app href="../dashboard/index.html">Start free</a></div>
     <div><h3>10,000 checks</h3><b>$29</b><p>$2.90 per 1,000</p><a class="btn ghost" data-app href="../dashboard/index.html#billing">Buy 10,000</a></div>
-    <div class="pick"><h3>100,000 checks</h3><b>$199</b><p>$1.99 per 1,000</p><a class="btn" data-app href="../dashboard/index.html#billing">Buy 100,000</a></div>
+    <div class="best"><h3>100,000 checks</h3><b>$199</b><p>$1.99 per 1,000</p><a class="btn pink" data-app href="../dashboard/index.html#billing">Buy 100,000</a></div>
     <div><h3>1,000,000 checks</h3><b>$990</b><p>$0.99 per 1,000</p><a class="btn ghost" data-app href="../dashboard/index.html#billing">Buy 1,000,000</a></div>
   </div>
-  <ul class="incl"><li>Catch-all evidence included</li><li>Duplicates are free</li><li>“Not provable” is free</li><li>API and team access included</li></ul>
+  <table class="incl"><tbody><tr><th>Catch-all evidence</th><td>Included</td></tr><tr><th>API, webhooks and team access</th><td>Included</td></tr><tr><th>Duplicates</th><td>Free</td></tr><tr><th>Addresses we cannot prove</th><td>Free</td></tr></tbody></table>
 </section>
+
+<section class="wrap vow"><p><span>We never email your contacts.</span> <span>We delete your list after 30 days.</span> <span>We share nothing unless you say so.</span></p></section>
 
 <section class="wrap faq" id="questions">
   <h2>Questions</h2>
   <div>
-    <details open><summary>Do you email my contacts to check them?</summary><p>No. We ask the receiving mail server and look at other evidence. Your contacts never get a message from us.</p></details>
+    <details open><summary>How can you check an address without emailing it?</summary><p>We ask the receiving mail server whether it knows the address, then look at other evidence: how names are built at that company, public mentions and past bounces. Your contacts never get a message from us.</p></details>
     <details><summary>Can you always decide?</summary><p>No. Some addresses cannot be proven either way. We mark those “not provable”, give you a bounce risk, and do not charge for them.</p></details>
     <details><summary>What happens to my list?</summary><p>The list and its results are deleted after 30 days, or 7 if you prefer. Bounce results are shared to improve decisions only if you turn that on.</p></details>
     <details><summary>Why is a role address not marked as bad?</summary><p>A mailbox like support@ can be real and still be a poor target for outreach. We tell you both facts and let you choose.</p></details>
   </div>
 </section>
 
-<div class="wide"><section class="scene close"><canvas class="silk" aria-hidden="true"></canvas><div><h2>Bring the list other tools called risky.</h2><a class="btn white" data-app href="../dashboard/index.html">Start with 100 free checks</a></div></section></div>
+<section class="close"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="#fff" stroke-width="3.7"/><g class="spin"><circle cx="20" cy="12" r="2.8" fill="#16121a"/></g></svg>
+  <div><h2>Bring the list other tools called risky.</h2><a class="btn" data-app href="../dashboard/index.html">Start with 100 free checks</a></div></section>
 </main>
 
 <footer class="wrap">
-  <div><a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 6.5A9 9 0 1 0 19.5 17.5" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="14" cy="12" r="3.2" fill="#d81e5b"/></svg>CatchVerify</a><p>© 2026 Verifyer LLC</p></div>
-  <div><h3>Product</h3><a href="#evidence">Evidence</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></div>
+  <a class="brand" href="#top"><svg><use href="#mark"/></svg>CatchVerify</a>
+  <div><h3>Product</h3><a href="#product">Lists</a><a href="#evidence">Evidence</a><a href="#pricing">Pricing</a></div>
   <div><h3>Developers</h3><a href="#api">API</a><a data-app href="../dashboard/index.html#api">API keys</a></div>
   <div><h3>Account</h3><a data-app href="../dashboard/index.html">Sign in</a><a data-app href="../dashboard/index.html">Start free</a></div>
-  <p class="note">Draft for review. Prices are proposals. Addresses and results in the product views are samples.</p>
+  <p class="note"><span>© 2026 Verifyer LLC</span><span>Draft for review. Prices are proposals. Addresses and results in the product views are samples.</span></p>
 </footer>
 <script src="config.js"></script>
+<script src="field.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

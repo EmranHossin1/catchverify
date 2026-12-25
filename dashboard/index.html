@@ -2,20 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.7 6.7A8 8 0 1 0 17.7 17.3' fill='none' stroke='%2316121a' stroke-width='4'/%3E%3Ccircle cx='20' cy='12' r='3' fill='%23ec1c78'/%3E%3C/svg%3E">
 <title>CatchVerify dashboard</title>
 <meta name="claude:search" content="Draft dashboard for an email verification service. Check one address or upload a CSV, see a clear action, bounce risk and evidence for each address, set a risk limit and export the safe ones. Also has API keys, billing and team screens. Runs on sample data.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="side">
-  <a class="brand" href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 6.5A9 9 0 1 0 19.5 17.5" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="14" cy="12" r="3.2" fill="var(--accent)"/></svg><span data-brand>CatchVerify</span></a>
+  <a class="brand" href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="currentColor" stroke-width="3.7"/><circle cx="20" cy="12" r="2.8" fill="var(--accent)"/></svg><span data-brand>CatchVerify</span></a>
+  <button class="find" id="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg><span>Search</span><kbd>/</kbd></button>
   <nav aria-label="Main" id="nav"></nav>
   <a class="left" href="#billing"><span class="use"><i id="useb"></i></span><b class="num" id="left"></b><span>credits left</span></a>
 </header>
 <main id="main" tabindex="-1"></main>
 <dialog id="slip" aria-label="Evidence"></dialog>
+<dialog id="jump" aria-label="Search"><input id="jq" type="search" placeholder="Search pages, lists and addresses" autocomplete="off" spellcheck="false" aria-controls="jl"><div id="jl"></div><p><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p></dialog>
 <dialog id="up" aria-labelledby="uph">
   <button class="x" data-close aria-label="Close">×</button>
   <h2 id="uph">Upload a list</h2>

@@ -26,13 +26,15 @@ Run it locally from this folder: `python3 -m http.server 8000`, then open `http:
 
 ## Design
 
+The idea is one shape: an open ring that a dot completes. It is the logo, the status icons, the loader and the evidence ring. Each arc of the evidence ring is one fact. The dot sits in the opening only when the evidence settles the answer.
+
 | Part | Value |
 |---|---|
-| Type | Geist, and Geist Mono for code |
-| Ink | `#141014` for text and main buttons |
-| Accent | `#d81e5b`, used sparingly |
-| Results | Green `#0b8f73` send, amber `#e08a00` caution, red `#d23b30` do not send |
+| Type | Mona Sans, and Geist Mono for code |
+| Ink | `#16121a` for text and main buttons, on `#f5f4f6` |
+| Brand | Pink `#ec1c78`, used for the dot and two full sections |
+| Results | Green `#0b8f73` send, amber `#e08a00` caution, red `#cf3d22` do not send. Each also has its own icon shape |
 
-The moving colour field on the website is a small WebGL shader in `website/site.js`. It stops when it is off screen, falls back to a CSS gradient, and stays still for people who ask for less motion.
+`website/field.js` draws the opening story: one set of points in WebGL that takes four shapes as the page scrolls. It stops when it is off screen and stays still for people who ask for less motion.
 
-The test chart on the website uses our own results from December 25, 2026. Undecided answers: 59 of 76, 59 of 80, 47 of 80, 46 of 80, 45 of 80 and 43 of 80. The list sizes per stage and the product screens are examples.
+The tool chart uses our own test from December 25, 2026, of 12 tools. Six left most of the list undecided: 59 of 76, 59 of 80, 47 of 80, 46 of 80, 45 of 80 and 43 of 80. About 22 of the 40 domains were catch-all. The sample list of 1,240 and the product screens are examples.
