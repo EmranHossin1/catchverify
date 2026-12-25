@@ -23,3 +23,13 @@ Run it locally from this folder: `python3 -m http.server 8000`, then open `http:
 4. Confirm we own the domain used in the API examples (`api.catchverify.com`).
 5. Add a privacy policy and terms.
 6. Remove the two "Draft" bars. Check that every promise on the site is true of the finished engine.
+
+## Brand colors
+
+| Color | Hex | Use |
+|---|---|---|
+| Plum | `#3d0f45` | Main brand color, large areas |
+| Pink | `#ff9ccb` | Buttons and the current page, on plum |
+| Magenta | `#c4126a` | Stamp and highlights on white |
+
+Blue, amber and red are only for the results: send, send with caution, do not send. The values sit at the top of `website/site.css` and `dashboard/app.css`.
