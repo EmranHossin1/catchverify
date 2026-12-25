@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CatchVerify website draft</title>
-<meta name="claude:search" content="Draft marketing website for CatchVerify, an email verification service that decides on catch-all addresses. A deep plum and pink page with a stamped envelope that shows a verdict and its evidence, plus how it works, product screenshot, API, proposed prices and questions.">
+<meta name="claude:search" content="Draft marketing website for CatchVerify, an email verification service that decides on catch-all addresses. A deep plum and pink animated page where envelopes fly past, get checked and are stamped with a verdict and its evidence, with a draggable risk slider, plus how it works, product screenshot, API, proposed prices and questions.">
 <meta name="description" content="CatchVerify checks email lists, decides on catch-all addresses and shows the evidence for each one. You pay only when it decides.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M2 5h24v18H2z' fill='%233d0f45'/%3E%3Cpath d='m7 13 5 5 9-10' fill='none' stroke='%23ff9ccb' stroke-width='3'/%3E%3C/svg%3E">
@@ -20,20 +20,21 @@
 </header>
 
 <main>
-<section class="band field hero">
+<section class="band field hero"><canvas class="post" aria-hidden="true"></canvas>
   <div>
-    <h1>Know which catch-all emails are safe to send</h1>
+    <h1 id="h">Know which catch-all emails are safe to send</h1>
     <p class="lead">CatchVerify gives every address on your list a clear action, a bounce risk and the evidence behind it. When it cannot decide, you do not pay.</p>
     <div class="acts"><a class="btn" data-app href="../dashboard/index.html">Check 100 emails free</a><a class="plain" href="#how">See how it decides</a></div>
   </div>
   <div class="mail" id="mail">
-    <div class="env">
-      <div class="stamp"><svg viewBox="0 0 100 120" aria-hidden="true"><rect x="2" y="2" width="96" height="116" fill="#fff"/><g id="perf" fill="var(--perf)"></g><rect x="11" y="11" width="78" height="98" fill="var(--stamp)"/><path d="M11 78c20-14 34-14 78 2v29H11z" fill="var(--stamp2)"/><g transform="translate(0 -4)"><path d="M22 66c14-4 18-20 34-22 8-1 13 3 14 8l9 4-10 3c-3 14-16 18-27 17l-12 8 3-11z" fill="#fff"/><path d="M36 58c6-14 16-22 30-24-4 12-10 20-20 27z" fill="var(--wing)"/><circle cx="65" cy="51" r="1.7" fill="var(--deep)"/></g><text x="16" y="103" font-size="21" font-weight="800" fill="#fff" font-family="Sofia Sans,sans-serif">100</text><text x="55" y="102" font-size="13" font-weight="700" fill="#fff" font-family="Sofia Sans,sans-serif">free</text></svg></div>
-      <svg class="cancel" viewBox="0 0 260 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.500"><circle cx="62" cy="60" r="52"/><circle cx="62" cy="60" r="44" stroke-width="1.500"/><path d="M122 34q17-12 34 0t34 0 34 0 34 0M122 52q17-12 34 0t34 0 34 0 34 0M122 70q17-12 34 0t34 0 34 0 34 0M122 88q17-12 34 0t34 0 34 0 34 0"/></g><text x="62" y="58" text-anchor="middle" id="c1"></text><text x="62" y="78" text-anchor="middle" font-size="15" id="c2"></text></svg>
+    <div class="tilt"><div class="env" id="env">
+      <div class="stamp"><svg viewBox="0 0 100 120" aria-hidden="true"><rect x="2" y="2" width="96" height="116" fill="#fff"/><g id="perf" fill="var(--perf)"></g><rect x="11" y="11" width="78" height="98" fill="var(--stamp)"/><path d="M11 78c20-14 34-14 78 2v29H11z" fill="var(--stamp2)"/><g transform="translate(0 -4)"><g class="bird"><path d="M22 66c14-4 18-20 34-22 8-1 13 3 14 8l9 4-10 3c-3 14-16 18-27 17l-12 8 3-11z" fill="#fff"/><path class="wing" d="M36 58c6-14 16-22 30-24-4 12-10 20-20 27z" fill="var(--wing)"/><circle cx="65" cy="51" r="1.7" fill="var(--deep)"/></g></g><text x="16" y="103" font-size="21" font-weight="800" fill="#fff" font-family="Sofia Sans,sans-serif">100</text><text x="55" y="102" font-size="13" font-weight="700" fill="#fff" font-family="Sofia Sans,sans-serif">free</text></svg></div>
+      <svg class="cancel" id="cancel" viewBox="0 0 260 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.500"><circle cx="62" cy="60" r="52"/><circle cx="62" cy="60" r="44" stroke-width="1.500"/><path d="M122 34q17-12 34 0t34 0 34 0 34 0M122 52q17-12 34 0t34 0 34 0 34 0M122 70q17-12 34 0t34 0 34 0 34 0M122 88q17-12 34 0t34 0 34 0 34 0"/></g><text x="62" y="58" text-anchor="middle" id="c1"></text><text x="62" y="78" text-anchor="middle" font-size="15" id="c2"></text></svg>
       <p class="to" id="to"></p><small id="kind"></small>
     </div>
-    <div class="slip" aria-live="polite"><span class="r" id="risk"></span><b class="v" id="verdict"></b><dl id="ev"></dl></div>
+    <div class="slip" id="slip"><span class="r" id="risk"></span><b class="v" id="verdict"></b><dl id="ev"></dl></div></div>
     <div class="pick" id="pick" role="group" aria-label="Sample addresses"></div>
+    <button class="pause" id="pause" type="button">Pause motion</button>
   </div>
 </section>
 
@@ -53,19 +54,29 @@
 <section class="band field" id="how">
   <h2>Each address goes as far as it needs to</h2>
   <p class="lead">Clear cases end early. Only the hard ones reach the last step, where most checks stop trying.</p>
-  <ol class="steps" style="list-style:none;padding:0">
+  <ol class="steps" id="steps">
     <li><h3>Clean up</h3><p>Duplicates, bad formats, typos like gmial.com, throwaway and role addresses.</p></li>
     <li><h3>Domain</h3><p>Can it receive mail at all, and who hosts it?</p></li>
     <li><h3>Provider rules</h3><p>Google, Microsoft and Yahoo answer differently, so each is read by its own rules.</p></li>
     <li><h3>Mail server</h3><p>We ask about a random address first, then the real one. A temporary refusal gets a retry.</p></li>
     <li><h3>Catch-all evidence</h3><p>Name patterns, public traces and past bounces combine into one bounce risk.</p></li>
   </ol>
+  <p class="fate" id="fate" aria-hidden="true"></p>
 </section>
 
 <section class="band" id="product">
   <h2>Choose your risk, then export the send list</h2>
-  <p class="lead">Move one slider and see how many addresses you can reach and how many bounces to expect. Open any address to read why.</p>
-  <img class="shot" src="dashboard.webp" width="1360" height="850" alt="The CatchVerify dashboard on a sample list, with the bounce risk slider, the expected bounces and a reason beside every address">
+  <div class="lab">
+    <div>
+      <label for="limit">Bounce risk you accept: up to <b class="num" id="rv">5%</b></label>
+      <input type="range" id="limit" min="1" max="30" value="5">
+      <div class="out num"><div><b id="ln"></b>of 240 addresses to send</div><div><b id="lb"></b>bounces expected</div></div>
+      <p class="small mute">Drag it. Pink envelopes go out, outlined ones do not exist and always stay behind. Sample list.</p>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+  <p class="lead" style="margin-top:56px">Then open any address in the dashboard to read why.</p>
+  <div class="stage"><img class="shot" src="dashboard.webp" width="1360" height="850" alt="The CatchVerify dashboard on a sample list, with the bounce risk slider, the expected bounces and a reason beside every address"></div>
   <div class="trio">
     <div><h3>For cold email agencies</h3><p>Keep the good catch-all leads your client already paid for, and show the client why each was sent.</p></div>
     <div><h3>For outbound teams</h3><p>Upload a CSV, set the risk your domains can take, and copy the send list into your sending tool.</p></div>
@@ -124,7 +135,7 @@
   </div>
 </section>
 
-<section class="band field end"><h2>Bring the list other tools called risky</h2><a class="btn" data-app href="../dashboard/index.html">Check 100 emails free</a></section>
+<section class="band field end"><canvas class="post" aria-hidden="true"></canvas><h2>Bring the list other tools called risky</h2><a class="btn" data-app href="../dashboard/index.html">Check 100 emails free</a></section>
 </main>
 <footer><span>© 2026 Verifyer LLC</span><a href="#how">How it decides</a><a href="#pricing">Pricing</a><a href="#api">API</a><a data-app href="../dashboard/index.html">Sign in</a></footer>
 <script src="config.js"></script>

@@ -10,6 +10,14 @@ const shapes = { // shape as well as colour, so the action never relies on colou
   stop: '<path d="M5.5 1h7L17 5.500v7L12.500 17h-7L1 12.500v-7z" fill="var(--c)"/><path d="m6 6 6 6m0-6-6 6" stroke="#fff" stroke-width="2"/>',
   pending: '<circle cx="9" cy="9" r="7" fill="none" stroke="var(--c)" stroke-width="2"/><path d="M9 5v4l3 2" fill="none" stroke="var(--c)" stroke-width="2"/>' };
 const act = a => `<span class="act a-${a}"><svg viewBox="0 0 18 18" aria-hidden="true">${shapes[a]}</svg>${ACTIONS[a]}</span>`;
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Rolls a number from what it shows now to its new value. */
+const roll = (el, to, show = n) => {
+  const from = el._n ?? 0, t0 = performance.now(), id = el._id = (el._id || 0) + 1; el._n = to;
+  if (still || from === to) { el.textContent = show(to); return; }
+  const f = t => { if (el._id !== id) return; const k = Math.min(1, Math.max(0, (t - t0) / 450)); el.textContent = show(Math.round(from + (to - from) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+};
 const count = rows => rows.reduce((c, r) => (c[r.action]++, c), { send: 0, caution: 0, stop: 0, pending: 0 });
 const bar = c => `<div class="bar" role="img" aria-label="${Object.keys(c).filter(k => c[k]).map(k => `${ACTIONS[k]} ${c[k]}`).join(', ')}">${Object.keys(c).filter(k => c[k]).map(k => `<i class="a-${k}" style="flex:${c[k]}"></i>`).join('')}</div>`;
 const flags = f => f.map(x => `<span class="flag">${esc(x)}</span>`).join('');
@@ -67,7 +75,7 @@ const views = {
     <section><h2>Every result</h2><div class="chips" id="chips"></div><div class="tools"><input id="q" type="search" placeholder="Search address or reason" aria-label="Search address or reason"><select id="flag" aria-label="Flag"><option value="">All flags</option>${all.map(f => `<option>${esc(f)}</option>`).join('')}</select></div>
     <table class="click stack"><thead><tr><th style="width:44%">Address and reason</th><th>Action</th><th><button class="link" id="sort" style="font-weight:600">Bounce risk</button></th><th>Provider</th><th>Flags</th></tr></thead><tbody id="rows"></tbody></table><div class="pager" id="pager"></div></section>`;
     const plan = () => l.rows.filter(r => ['send', 'caution'].includes(r.action) && r.risk <= +$('#risk').value);
-    const drawPlan = () => { if (waiting) return; const p = plan(), b = p.reduce((s, r) => s + r.risk / 100, 0); $('#riskv').textContent = $('#risk').value + '%'; $('#pn').textContent = n(p.length); $('#pb').textContent = n(Math.round(b)); $('#pr').textContent = (p.length ? b / p.length * 100 : 0).toFixed(1) + '% of the send'; };
+    const drawPlan = () => { if (waiting) return; const p = plan(), b = p.reduce((s, r) => s + r.risk / 100, 0); $('#riskv').textContent = $('#risk').value + '%'; roll($('#pn'), p.length); roll($('#pb'), Math.round(b)); $('#pr').textContent = (p.length ? b / p.length * 100 : 0).toFixed(1) + '% of the send'; };
     const pick = () => { const q = st.q.toLowerCase(), r = l.rows.filter(x => (!st.a || x.action === st.a) && (!st.f || x.flags.includes(st.f)) && (!q || (x.email + ' ' + x.reason).toLowerCase().includes(q))); return st.sort ? r.sort((a, b) => (b.risk ?? -1) - (a.risk ?? -1)) : r; };
     const size = 25;
     const draw = () => {
@@ -134,12 +142,15 @@ function drawChart(days) {
     data.forEach((d, i) => {
       const x = L + i * w + (w - bw) / 2; let sum = 0;
       const live = keys.filter(k => d.c[k]);
+      h += `<g class="col" style="--i:${i};transform-origin:0 ${y(0)}px">`;
       live.forEach((k, j) => { const y0 = y(sum); sum += d.c[k]; const y1 = y(sum), gap = j ? 2 : 0, hh = Math.max(1, y0 - y1 - gap), r = j === live.length - 1 ? Math.min(4, hh) : 0; h += `<path class="a-${k}" fill="var(--c)" d="M${x} ${y1 + hh}V${y1 + r}q0-${r} ${r}-${r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${y1 + hh}z"/>`; });
+      h += '</g>';
       if ((data.length - 1 - i) % (W < 620 ? 4 : 2) === 0) h += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="${i === data.length - 1 && w < 48 ? 'end' : 'middle'}" ${i === data.length - 1 && w < 48 ? `dx="${bw / 2}"` : ''}>${date(d.d)}</text>`;
       h += `<rect data-i="${i}" x="${L + i * w}" y="0" width="${w}" height="${H - B}" fill="transparent"/>`;
     });
-    svg.innerHTML = h;
+    svg.innerHTML = h; svg.classList.toggle('grow', first); first = false;
   };
+  let first = true;
   svg.onpointermove = e => {
     const i = e.target.dataset?.i; box.querySelector('.tip')?.remove(); if (i == null) return;
     const d = data[i], t = document.createElement('div'); t.className = 'tip num';
@@ -152,6 +163,7 @@ function drawChart(days) {
 
 const dl = k => window.self === window.top ? `<button class="btn alt" data-dl="${k}">Download CSV</button>` : ''; // previews block downloads
 function showSlip(r) { const d = $('#slip'); d.innerHTML = `<button class="x" data-close aria-label="Close" autofocus>×</button>${slip(r)}`; d.showModal(); }
+let shownView = '', fresh = false; // fresh: a check just ran, so its slip prints
 function render() {
   observer?.disconnect();
   let h = location.hash.slice(1) || 'overview', id;
@@ -159,10 +171,13 @@ function render() {
   if (!views[h]) h = 'overview';
   main.innerHTML = '<div class="draft">Draft with sample data. Results in the sample lists are made up to show the screens.</div>';
   views[h](id);
+  if (h !== shownView) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); main.querySelectorAll('.kpis b').forEach(b => { const m = b.textContent.match(/^([\d,]+)(%?)$/); if (m) roll(b, +m[1].replace(/,/g, ''), v => n(v) + m[2]); }); }
+  shownView = h;
+  if (fresh) { main.querySelector('.slip')?.classList.add('print'); fresh = false; }
   $('#nav').innerHTML = Object.keys(nav).map(k => `<a href="#${k}" ${k === h || (k === 'lists' && h === 'list') ? 'aria-current="page"' : ''}><svg viewBox="0 0 20 20" aria-hidden="true">${icons[k]}</svg>${nav[k]}</a>`).join('');
   $('#left').textContent = n(API.credits().left);
 }
-const runCheck = email => { if (!email.trim()) return toast('Type an address first'); API.check(email); if (location.hash === '#check') render(); else location.hash = 'check'; scrollTo(0, 0); };
+const runCheck = email => { if (!email.trim()) return toast('Type an address first'); API.check(email); fresh = true; if (location.hash === '#check') render(); else location.hash = 'check'; scrollTo(0, 0); };
 const addList = (name, text) => { const l = API.addList(name, text); if (!l) return toast('No email address found in that file'); $('#up').close(); $('#paste').value = ''; location.hash = 'list-' + l.id; };
 
 document.addEventListener('submit', e => { if (e.target.id === 'ask') { e.preventDefault(); runCheck($('#email').value); } });

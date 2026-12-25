@@ -33,3 +33,7 @@ Run it locally from this folder: `python3 -m http.server 8000`, then open `http:
 | Magenta | `#c4126a` | Stamp and highlights on white |
 
 Blue, amber and red are only for the results: send, send with caution, do not send. The values sit at the top of `website/site.css` and `dashboard/app.css`.
+
+## Motion
+
+The website animates in `website/site.js` and the dashboard in `dashboard/app.css`, with no library. Parts stop when they are off screen, the hero has a pause button, and people who ask their device for less motion get still pages.

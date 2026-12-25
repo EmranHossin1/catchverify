@@ -98,6 +98,22 @@ h1{font-size:28px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div{
 .ask form{flex-direction:column}.packs,.tools{grid-template-columns:minmax(0,1fr)}
 .slip dl div{grid-template-columns:104px minmax(0,1fr)}
 .stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:first-child{grid-column:1/-1}.stack td.hide{display:none}.stack td:has(>.bar){min-width:46vw;align-self:center}}
+/* Motion: short, and only where something changes */
+.btn,.chips button{transition:transform .16s cubic-bezier(.2,.8,.3,1),background .16s,border-color .16s}.btn:active,.chips button:active{transform:scale(.96)}
+.side nav a{transition:background .16s,color .16s}.side nav a:hover svg{transform:translateY(-2px)}.side nav svg{transition:transform .16s}
+.click tbody tr{transition:background .12s}.col path{transition:opacity .15s}
+@media(prefers-reduced-motion:no-preference){
+.enter>*:not(.draft){animation:up .36s cubic-bezier(.2,.8,.2,1) backwards}.enter>:nth-child(3){animation-delay:50ms}.enter>:nth-child(4){animation-delay:100ms}.enter>:nth-child(n+5){animation-delay:150ms}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+.grow .col{animation:grow .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(150ms + var(--i)*28ms)}@keyframes grow{from{transform:scaleY(0)}}
+.enter .bar{animation:wipe .7s .15s cubic-bezier(.2,.8,.2,1) backwards}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.print{animation:feed .85s linear}@keyframes feed{from{clip-path:inset(0 0 82% 0)}to{clip-path:inset(0)}}
+.print dl div{animation:up .25s backwards}.print dl div:nth-child(2){animation-delay:.12s}.print dl div:nth-child(3){animation-delay:.24s}.print dl div:nth-child(4){animation-delay:.36s}.print dl div:nth-child(5){animation-delay:.48s}.print dl div:nth-child(n+6){animation-delay:.6s}
+.print .top .act{animation:stampin .28s .8s cubic-bezier(.5,0,.9,.5) backwards}@keyframes stampin{from{transform:scale(2.2) rotate(-14deg);opacity:0}}
+#slip[open]{animation:side .26s cubic-bezier(.2,.8,.2,1)}@keyframes side{from{transform:translateX(60px);opacity:0}}
+#up[open]{animation:up .24s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:dim .2s}@keyframes dim{from{opacity:0}}
+.toast{animation:toast .24s cubic-bezier(.2,.8,.2,1)}@keyframes toast{from{transform:translate(-50%,24px);opacity:0}}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* On plum: light text, pink buttons and a pink current page */
