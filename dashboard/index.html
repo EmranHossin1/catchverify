@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatchVerify dashboard</title>
+<meta name="claude:search" content="Draft dashboard for an email verification service. Check one address or upload a CSV, see a clear action, bounce risk and evidence for each address, set a risk limit and export the safe ones. Also has API keys, billing and team screens. Runs on sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="side">
+  <a class="brand" href="#overview"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 6h24v17H2z" fill="var(--ink)"/><path d="m7 13 5 5 9-10" fill="none" stroke="var(--side)" stroke-width="3"/></svg><span data-brand>CatchVerify</span></a>
+  <nav aria-label="Main" id="nav"></nav>
+  <a class="left" href="#billing"><b class="num" id="left"></b> credits left</a>
+</header>
+<main id="main" tabindex="-1"></main>
+<dialog id="slip" aria-label="Evidence"></dialog>
+<dialog id="up" aria-labelledby="uph">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2 id="uph">Upload a list</h2>
+  <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><b>Choose a CSV or drop it here</b><br><span class="mute small">One address per line. Other columns are ignored.</span></label>
+  <label for="paste">Or paste addresses</label>
+  <textarea id="paste" rows="4" placeholder="maya@company.com"></textarea>
+  <p class="small mute" style="margin:10px 0 16px">In this draft the file stays in your browser. Format, typo, disposable and duplicate checks are real. Mailbox checks start when the server is connected.</p>
+  <button class="btn" id="go">Check pasted addresses</button>
+</dialog>
+<script src="data.js"></script>
+<script src="checks.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
