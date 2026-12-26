@@ -4,10 +4,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const n = x => x.toLocaleString('en-US'), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '0%';
 const date = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const ACTIONS = { send: 'Send', caution: 'Send with caution', stop: 'Do not send', pending: 'Waiting for server' };
-/* The mark as an icon: dot in place, dot loose, ring struck out. Shape as well as colour tells them apart. */
+/* Result icons: a tick, a broken ring, a ring struck out. Shape tells them apart as well as colour. */
 const OPENING = 'M17.7 6.7A8 8 0 1 0 17.7 17.3';
-const glyph = a => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${a === 'stop' ? '<circle cx="12" cy="12" r="8" fill="none" stroke="var(--c)" stroke-width="3.2"/><path d="m6.5 17.5 11-11" stroke="var(--c)" stroke-width="3.2"/>'
-  : `<path d="${OPENING}" fill="none" stroke="var(--c)" stroke-width="3.4" ${a === 'caution' ? 'stroke-dasharray="4.6 2.6"' : ''}/>${a === 'pending' ? '' : '<circle cx="20" cy="12" r="2.7" fill="var(--c)"/>'}`}</svg>`;
+const glyph = a => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${a === 'pending' ? `<path d="${OPENING}" fill="none" stroke="var(--c)" stroke-width="2.8"/>` : `<circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--c)" stroke-width="2.8" ${a === 'caution' ? 'stroke-dasharray="4.4 2.276"' : ''}/>${{ send: '<path d="m8 12.3 2.9 2.9 5.2-6.2" fill="none" stroke="var(--c)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>', caution: '<circle cx="12" cy="12" r="2.6" fill="var(--c)"/>', stop: '<path d="m6.2 17.8 11.6-11.6" stroke="var(--c)" stroke-width="2.8"/>' }[a]}`}</svg>`;
 const act = a => `<span class="act a-${a}">${glyph(a)}${ACTIONS[a]}</span>`;
 const loader = '<svg class="gl orb" viewBox="0 0 24 24" aria-hidden="true"><path d="' + OPENING + '" fill="none" stroke="currentColor" stroke-width="3.4" opacity=".35"/><circle cx="20" cy="12" r="2.8" fill="var(--accent)"/></svg>';
 /* The evidence ring: one arc for each fact. The dot stands in the opening when we are sure. */
