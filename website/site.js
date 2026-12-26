@@ -18,17 +18,32 @@ const ring = (facts, act, risk) => { const span = (6.2832 - 2 * OPEN) / facts.le
   return `<svg class="ring" viewBox="0 0 200 200" role="img" aria-label="${LABEL[act]}, ${risk}% bounce risk">${facts.map((f, i) => `<path d="${arc(76, OPEN + i * span + (i ? pad : 0), OPEN + (i + 1) * span - (i < facts.length - 1 ? pad : 0))}" fill="none" stroke-width="${f ? 26 : 26}" stroke="${f > 0 ? '#16121a' : f < 0 ? '#cf3d22' : '#dcd7de'}"/>`).join('')}<circle class="d" cx="176" cy="100" r="19" fill="${TONE[act]}" style="transform:translateX(${SHIFT[act]}px)"/><text x="96" y="107" text-anchor="middle" font-size="42">${risk}%</text><text class="cap" x="96" y="126" text-anchor="middle" font-size="12">bounce risk</text></svg>`; };
 const LABEL = { send: 'Send', caution: 'Caution', stop: 'Do not send' };
 /* The same idea at icon size: dot in place, dot loose, ring struck out */
-const glyph = act => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${act === 'wait' ? '<path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="#cdc7d0" stroke-width="3.4"/><circle class="orbg" cx="20" cy="12" r="2.7" fill="#ec1c78"/>' : act === 'stop' ? `<circle cx="12" cy="12" r="8" fill="none" stroke="${TONE.stop}" stroke-width="3.2"/><path d="m6.5 17.5 11-11" stroke="${TONE.stop}" stroke-width="3.2"/>` : `<path d="M17.7 6.700A8 8 0 1 0 17.7 17.3" fill="none" stroke="${TONE[act]}" stroke-width="3.4" ${act === 'caution' ? 'stroke-dasharray="4.6 2.6"' : ''}/><circle cx="20" cy="12" r="2.7" fill="${TONE[act]}"/>`}</svg>`;
+const glyph = act => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${act === 'idle' ? '<path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="#16121a" stroke-width="3.4"/>' : act === 'wait' ? '<path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="#cdc7d0" stroke-width="3.4"/><circle class="orbg" cx="20" cy="12" r="2.7" fill="#ec1c78"/>' : act === 'stop' ? `<circle cx="12" cy="12" r="8" fill="none" stroke="${TONE.stop}" stroke-width="3.2"/><path d="m6.5 17.5 11-11" stroke="${TONE.stop}" stroke-width="3.2"/>` : `<path d="M17.7 6.700A8 8 0 1 0 17.7 17.3" fill="none" stroke="${TONE[act]}" stroke-width="3.4" ${act === 'caution' ? 'stroke-dasharray="4.6 2.6"' : ''}/><circle cx="20" cy="12" r="2.7" fill="${TONE[act]}"/>`}</svg>`;
 
 const SAMPLES = [
-  ['maya.torres@northfield.example', 'send', 4, [['Name pattern', 'first.last, as used at this company', 1], ['Public trace', 'Listed on the company website', 1], ['Past delivery', 'No bounce in the last 90 days', 1], ['Mail server', 'Accepts every address', 0]], 'The server proves nothing here. Three other facts agree, so the answer is send.'],
-  ['jonas47k@oakmere.example', 'stop', 88, [['Name pattern', 'Does not match any used here', -1], ['Public trace', 'None found', 0], ['Past delivery', 'Bounced for another sender', -1], ['Mail server', 'Accepts every address', 0]], 'The server says yes, but the name does not fit and mail has already bounced.'],
+  ['maya.torres@northfield.example', 'send', 4, [['Name pattern', 'first.last, as used at this company', 1], ['Public trace', 'Listed on the company website', 1], ['Past delivery', 'No bounce in the last 90 days', 1], ['Mail server', 'Accepts every address', 0]], 'The mail server says yes to everyone, but three other facts agree that this is a real person.'],
+  ['jonas47k@oakmere.example', 'stop', 88, [['Name pattern', 'Does not match any used here', -1], ['Public trace', 'None found', 0], ['Past delivery', 'Bounced for another sender', -1], ['Mail server', 'Accepts every address', 0]], 'The mail server says yes to everyone. The name does not fit this company, and mail has already bounced.'],
   ['elena.fischer@tidewell.example', 'caution', 16, [['Name pattern', 'Matches this company', 1], ['Public trace', 'None found', 0], ['Past delivery', 'No history yet', 0], ['Mail server', 'Accepts every address', 0]], 'One fact is not enough. We say so, give the risk, and do not charge.'],
   ['priya.raman@harborline.example', 'send', 1, [['Mail server', '250 2.1.5 OK', 1], ['Random address test', 'Refused, so the yes is real', 1], ['Name pattern', 'Matches this company', 1], ['Past delivery', 'No bounce in the last 90 days', 1]]],
   ['old.account@pinegate.example', 'stop', 98, [['Mail server', '550 5.1.1 No such mailbox', -1], ['Random address test', 'Refused, so the no is real', -1], ['Name pattern', 'Matches this company', 1], ['Past delivery', 'No history', 0]]],
   ['omar.haddad@copperleaf.example', 'send', 3, [['Name pattern', 'first.last, as used at this company', 1], ['Public trace', 'Conference speaker page', 1], ['Past delivery', 'No bounce in the last 90 days', 1], ['Mail server', 'Accepts every address', 0]]],
   ['sofia.rossi@brightloom.example', 'send', 2, [['Mail server', '250 2.1.5 OK', 1], ['Random address test', 'Refused, so the yes is real', 1], ['Public trace', 'None found', 0], ['Name pattern', 'Matches this company', 1]]],
 ];
+
+/* ---------- Try one address, right in the first screen ---------- */
+/* Samples show a finished answer. Anything typed gets the checks that need no server, and says so. */
+const say = (act, title, risk, why, tail = '') => { const v = $('verdict'); v.hidden = false; v.className = 'verdict t-' + act; v.innerHTML = `${glyph(act)}<b></b><em>${risk == null ? '' : risk + '% bounce risk'}</em><p></p>`; v.querySelector('b').textContent = title; v.querySelector('p').textContent = why + tail; if (!still) v.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
+let asked = 0;
+const ask = async email => {
+  const me = ++asked, hit = SAMPLES.find(s => s[0] === email); $('verdict').hidden = false; $('verdict').className = 'verdict'; $('verdict').innerHTML = `${glyph('wait')}<b>Checking</b><em></em><p>Reading the address and its domain.</p>`;
+  await wait(750); if (me !== asked) return;
+  if (hit) return say(hit[1], LABEL[hit[1]], hit[2], hit[4], ' Sample address.');
+  const r = CHECKS.check(email);
+  if (r.action === 'stop') say('stop', 'Do not send', r.risk, r.reason + (/[?.]$/.test(r.reason) ? '' : '.')); else say('idle', 'First checks passed', null, 'The format and domain look fine. The mailbox check starts when our server is connected.');
+};
+$('tryit').onsubmit = e => { e.preventDefault(); const v = $('addr').value.trim().toLowerCase(); if (v) ask(v); else $('addr').focus(); };
+$('samples').insertAdjacentHTML('beforeend', [['real person', 0], ['made-up name', 1], ['unsure', 2]].map(([t, i]) => `<button type="button" data-s="${i}">${t}</button>`).join(''));
+$('samples').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { $('addr').value = SAMPLES[b.dataset.s][0]; ask(SAMPLES[b.dataset.s][0]); } };
 
 /* ---------- Product window: a list that checks itself, then waits for you ---------- */
 const goal = { send: 714, caution: 192, stop: 334 }, total = 1240;
@@ -46,6 +61,9 @@ const play = async () => {
   await wait(500); if (me !== job) return; sel = 0; rows(); evidence(0);
 };
 done = SAMPLES.length; rows(); evidence(0); progress(1);
+/* The window lies back and stands up as it scrolls in. */
+const lean = () => { const r = $('win').parentElement.getBoundingClientRect(), k = Math.min(1, Math.max(0, (innerHeight * 1.15 - r.top - 260) / (innerHeight * .75))); $('win').style.transform = k < 1 ? `perspective(1600px) rotateX(${(1 - k) * 22}deg) scale(${.93 + .07 * k})` : ''; };
+if (!still) { addEventListener('scroll', lean, { passive: true }); lean(); }
 $('wrows').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; job++; done = SAMPLES.length; progress(1); sel = +b.dataset.i; rows(); evidence(sel); $('wrows').children[sel].focus(); };
 $('again').onclick = play; let played = false; inView($('wrows'), v => { if (v && !played) { played = true; play(); } }, .35);
 

@@ -41,6 +41,11 @@ const nav = { overview: 'Overview', check: 'Check', lists: 'Lists', api: 'API', 
 const askForm = (value = '') => `<div class="ask"><h2><label for="email">Check one address</label></h2>
   <form id="ask"><input id="email" name="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="name@company.com" value="${esc(value)}"><button class="btn">Check</button></form>
   <div class="try"><span style="width:100%">Sample addresses:</span>${API.examples.map(e => `<button class="link" data-try="${esc(e.email)}">${esc(e.email)}</button>`).join('')}</div></div>`;
+/* The first thing on the overview: one address, or a whole list. Nothing else to learn before starting. */
+const startCard = () => `<section class="start" id="start"><div><h1>Who do you want to check?</h1>
+  <form id="ask"><label class="vh" for="email">Email address</label><input id="email" name="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Type one email address"><button class="btn">Check</button></form>
+  <div class="try"><span>Or try a sample:</span>${API.examples.slice(0, 1).map(e => `<button class="link" data-try="${esc(e.email)}">${esc(e.email)}</button>`).join('')}</div></div>
+  <button class="dropin" data-upload><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m-5 5 5-5 5 5M4 19h16"/></svg><b>Upload a whole list</b><span>Drop a CSV here, or click to choose</span></button></section>`;
 const listTable = ls => `<table class="click stack lists"><thead><tr><th>List</th><th>Addresses</th><th style="width:30%">Result</th><th>Safe to send</th><th>Added</th></tr></thead><tbody>${ls.map(l => {
   const c = count(l.rows);
   return `<tr data-go="list-${l.id}"><td><a class="open" href="#list-${l.id}" style="text-decoration:none">${esc(l.name)}</a></td><td class="num">${n(l.rows.length)}</td><td>${bar(c)}</td><td class="num hide">${c.pending ? 'Waiting' : `${n(c.send)} (${pct(c.send, l.rows.length)})`}</td><td class="hide">${date(l.date)}</td></tr>`; }).join('')}</tbody></table>`;
@@ -50,7 +55,7 @@ const views = {
   overview() {
     const days = API.days(), all = days.flatMap(d => d.rows), c = count(all), ca = all.filter(r => r.flags.includes('catch-all'));
     const decided = ca.filter(r => r.action !== 'caution').length, free = all.filter(r => !r.charged).length;
-    main.innerHTML += `<div class="head"><div><h1>Overview</h1></div><button class="btn" data-upload>Upload a list</button></div>${askForm()}
+    main.innerHTML += `${startCard()}
     <div class="kpis num"><div><b>${n(all.length)}</b><span>Checked in 14 days</span></div><div><b>${pct(c.send, all.length)}</b><span>Safe to send</span></div><div><b>${pct(decided, ca.length)}</b><span>Catch-alls decided, of ${n(ca.length)}</span></div><div><b>${n(free)}</b><span>Not charged</span></div></div>
     <section class="box"><h2>Addresses checked each day</h2>${legend()}<div class="chart" id="chart"><svg role="img" aria-label="Addresses checked each day, by action. The table below has every number."></svg></div>
     <details><summary class="small mute" style="cursor:pointer;padding:10px 0">Show as a table</summary><div class="scroll"><table class="num small"><thead><tr><th>Day</th><th>Send</th><th>Caution</th><th>Do not send</th><th>Total</th></tr></thead><tbody>${days.map(d => { const k = count(d.rows); return `<tr><td>${date(d.date)}</td><td>${n(k.send)}</td><td>${n(k.caution)}</td><td>${n(k.stop)}</td><td>${n(d.rows.length)}</td></tr>`; }).join('')}</tbody></table></div></details></section>
@@ -239,6 +244,16 @@ document.addEventListener('click', e => {
 });
 const read = async f => { if (!f) return; if (f.size > 2e7) return toast('Files over 20 MB need the server'); addList(f.name, await f.text()); };
 $('#file').onchange = e => { read(e.target.files[0]); e.target.value = ''; };
+/* The sky follows the pointer and the page. Only transforms change, so it costs almost nothing. */
+if (!still) {
+  let x = 0, y = 0, tick = 0; const paint = () => { tick = 0; $('#sky').style.transform = `translate3d(${x * 90}px,${y * 70 - scrollY * .12}px,0)`; }, ask = () => { tick ||= requestAnimationFrame(paint); };
+  addEventListener('pointermove', e => { x = e.clientX / innerWidth - .5; y = e.clientY / innerHeight - .5; const s = $('#start'); if (s) { const r = s.getBoundingClientRect(); s.style.setProperty('--x', e.clientX - r.left + 'px'); s.style.setProperty('--y', e.clientY - r.top + 'px'); } ask(); }, { passive: true });
+  addEventListener('scroll', ask, { passive: true });
+}
+/* A file dropped on the overview card goes straight in. */
+main.addEventListener('dragover', e => { const d = e.target.closest('.dropin'); if (d) { e.preventDefault(); d.classList.add('on'); } });
+main.addEventListener('dragleave', e => e.target.closest('.dropin')?.classList.remove('on'));
+main.addEventListener('drop', e => { const d = e.target.closest('.dropin'); if (d) { e.preventDefault(); d.classList.remove('on'); read(e.dataTransfer.files[0]); } });
 const drop = $('#drop');
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('on'); };
 drop.ondragleave = () => drop.classList.remove('on');

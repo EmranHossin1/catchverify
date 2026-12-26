@@ -32,8 +32,12 @@ The idea is one shape: an open ring that a dot completes. It is the logo, the st
 |---|---|
 | Type | Mona Sans, and Geist Mono for code |
 | Ink | `#16121a` for text and main buttons, on `#f5f4f6` |
-| Brand | Pink `#ec1c78`, used for the dot and two full sections |
+| Brand | Pink `#ec1c78` for the dot. Gradient from violet `#5c1a9e` through magenta `#c20f64` to coral `#d93425`, with pale tints of the same colours behind text |
 | Results | Green `#0b8f73` send, amber `#e08a00` caution, red `#cf3d22` do not send. Each also has its own icon shape |
+
+`website/aura.js` paints the moving gradient behind the whole page. It follows the pointer, stirs on scroll, and lowers its own resolution on slow devices. Without WebGL the page falls back to flat CSS gradients.
+
+`website/checks.js` is a copy of `dashboard/checks.js`, because the two folders are hosted apart. Change both together.
 
 `website/field.js` draws the opening story: one set of points in WebGL that takes four shapes as the page scrolls. It stops when it is off screen and stays still for people who ask for less motion.
 

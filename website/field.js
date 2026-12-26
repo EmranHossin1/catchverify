@@ -12,10 +12,11 @@ let W = 0, H = 0, prog, loc = {}, ring = { x: 0, y: 0, r: 1 }, labels = [];
 
 const VS = `precision highp float;
 attribute vec3 p0,p1,p2,p3;attribute vec4 c,seed;attribute vec2 kind;
-uniform vec2 res;uniform float s,t,dpr,orb,orr,rad;uniform vec3 ring;uniform vec2 tilt,cell,clearx;varying vec4 col;
+uniform vec2 res;uniform float s,t,dpr,orb,orr,rad;uniform vec3 ring;uniform vec2 tilt,cell,clearx,ptr;uniform float push;varying vec4 col;
 float ease(float x){return x*x*(3.-2.*x);}
 float leg(float i,float d){return ease(clamp((clamp(s-i,0.,1.)*1.45-d*.45),0.,1.));}
 vec4 paint(float k){return k<.5?vec4(.086,.07,.1,1.):k<1.5?vec4(.925,.11,.47,1.):k<2.5?vec4(.043,.56,.45,1.):k<3.5?vec4(.88,.54,0.,1.):k<4.5?vec4(.81,.24,.13,1.):vec4(.835,.815,.85,1.);}
+vec3 dawn(float a){a=clamp(a,0.,1.);return a<.36?mix(vec3(.30,.13,.66),vec3(.80,.05,.42),a/.36):a<.7?mix(vec3(.80,.05,.42),vec3(.93,.22,.20),(a-.36)/.34):mix(vec3(.93,.22,.20),vec3(.98,.47,.16),(a-.7)/.3);}
 void main(){
   float e0=leg(0.,seed.x),e1=leg(1.,seed.x),e2=leg(2.,seed.x);
   vec3 q=p0;                                   // ring space, radius 1
@@ -28,11 +29,13 @@ void main(){
   vec3 pos=mix(A,B,e0);pos=mix(pos,p2,e1);pos=mix(pos,p3,e2);
   float mid=sin(3.1416*e0)*(1.-e1)+sin(3.1416*e1)*(1.-e2)+sin(3.1416*e2);
   pos.xy+=vec2(sin(seed.z*40.+t),cos(seed.w*40.+t))*mid*(20.+70.*seed.y);
+  vec2 away=pos.xy-ptr;float near=exp(-dot(away,away)/(2.*rad*rad*5200.));       // the crowd parts around the pointer
+  pos.xy+=(normalize(away+.01)*46.+vec2(-away.y,away.x)*.42)*near*push*(1.-.95*max(e1,e2))*(.45+.9*seed.w);
   gl_Position=vec4(pos.x/res.x*2.-1.,1.-pos.y/res.y*2.,0.,1.);
   float front=clamp(q.z*.5+.6,.14,1.);
   float trav=sin(3.1416*e1)*(1.-e2)+sin(3.1416*e2); // 1 half way between two shapes
   float z0=(1.15+1.15*front)*rad,z1=.9+2.*dep,z=mix(z0,z1,e0);z=mix(z,cell.x,pow(e1,9.));z=mix(z,cell.y,pow(e2,5.));z*=1.-.72*sqrt(clamp(trav,0.,1.));gl_PointSize=max(1.,z*dpr*1.25);
-  vec4 k0=paint(c.x);k0.a*=kind.x>.5?.45+.55*front:front;vec4 k1=paint(0.);k1.a=(.16+.6*dep)*mix(.0,1.,smoothstep(clearx.x,clearx.y,pos.x));
+  vec4 k0=kind.x>.5?paint(1.):vec4(dawn((atan(p0.y,p0.x)<0.?atan(p0.y,p0.x)+6.2832:atan(p0.y,p0.x))/5.1-.12+seed.y*.08),1.);k0.a*=kind.x>.5?.45+.55*front:front;vec4 k1=paint(0.);k1.a=(.16+.6*dep)*mix(.0,1.,smoothstep(clearx.x,clearx.y,pos.x));
   col=mix(k0,k1,e0);col=mix(col,paint(c.y),e1);col=mix(col,paint(c.z),e2);
   col.a*=1.-.6*trav; // small and thin while they travel, so a crowd reads as dust
 }`;
@@ -41,7 +44,7 @@ const FS = `precision mediump float;varying vec4 col;void main(){float d=length(
 if (g) {
   const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; };
   prog = g.createProgram(); g.attachShader(prog, sh(g.VERTEX_SHADER, VS)); g.attachShader(prog, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(prog); g.useProgram(prog);
-  for (const u of ['res', 's', 't', 'dpr', 'orb', 'orr', 'rad', 'ring', 'tilt', 'cell', 'clearx']) loc[u] = g.getUniformLocation(prog, u);
+  for (const u of ['res', 's', 't', 'dpr', 'orb', 'orr', 'rad', 'ring', 'tilt', 'cell', 'clearx', 'ptr', 'push']) loc[u] = g.getUniformLocation(prog, u);
   g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.clearColor(0, 0, 0, 0);
 }
 const buf = {}, steps = [...story.querySelectorAll('.step>div')];
@@ -57,7 +60,7 @@ function layout() {
   const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d;
   const wide = W >= 900, gut = Math.max(20, (W - 1280) / 2, W * .04);
   const box = wide ? { x: W * .47, y: H * .13, w: W - gut - W * .47, h: H * .74 } : { x: 20, y: 76, w: W - 40, h: H * .42 };
-  ring = wide ? { x: W * .745, y: H * .515, r: Math.min(W * .172, H * .32) } : { x: W * .5, y: 76 + H * .2, r: Math.min(W * .3, H * .17) };
+  ring = wide ? { x: W * .745, y: H * .515, r: Math.min(W * .172, H * .32) } : { x: W * .5, y: 80 + H * .145, r: Math.min(W * .27, H * .115) };
   const p0 = new Float32Array(N * 3), p1 = new Float32Array(N * 3), p2 = new Float32Array(N * 3), p3 = new Float32Array(N * 3), c = new Float32Array(N * 4), kind = new Float32Array(N * 2);
   labels = [[], [], [], []];
 
@@ -93,7 +96,7 @@ function layout() {
   frame(performance.now(), true);
 }
 
-let s = 0, sNow = 0, on = true, tilt = [0, 0], aim = [0, 0], start = performance.now(), last = 0;
+let s = 0, sNow = 0, on = true, tilt = [0, 0], aim = [0, 0], ptr = [-999, -999], want = [-999, -999], push = 0, wantPush = 0, start = performance.now(), last = 0;
 const smooth = x => x * x * (3 - 2 * x), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const read = () => { const f = clamp(-story.getBoundingClientRect().top / innerHeight, 0, 3), i = Math.min(2, Math.floor(f)); s = i + smooth(clamp((f - i - .18) / .56, 0, 1)); if (f >= 3) s = 3; };
 /* The ball circles outside the ring, then locks into the opening. It does this on load and now and then after. */
@@ -107,10 +110,11 @@ function frame(now, once) {
   if (!g) return;
   const sec = still ? 20 : (now - start) / 1000, [a, r] = still ? [0, 1] : orbit(sec);
   g.uniform1f(loc.s, sNow); g.uniform1f(loc.t, still ? 2 : sec); g.uniform1f(loc.orb, a); g.uniform1f(loc.orr, r); g.uniform3f(loc.ring, ring.x, ring.y, ring.r); g.uniform2f(loc.tilt, .3 + tilt[0], .12 + tilt[1]);
+  if (!still) { const e = 1 - Math.exp(-dt * 11); ptr = ptr.map((v, i) => v + (want[i] - v) * e); push += (wantPush - push) * (1 - Math.exp(-dt * 5)); } g.uniform2f(loc.ptr, ...ptr); g.uniform1f(loc.push, push);
   g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.POINTS, 0, N);
 }
 const size = new ResizeObserver(layout); size.observe(cv);
 const eye = new IntersectionObserver(e => { on = e[0].isIntersecting; }); eye.observe(story);
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim = [(e.clientX / innerWidth - .5) * .7, (e.clientY / innerHeight - .5) * -.5]; }, { passive: true });
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aim = [(e.clientX / innerWidth - .5) * .7, (e.clientY / innerHeight - .5) * -.5]; want = [e.clientX, e.clientY]; if (!wantPush) { ptr = [...want]; wantPush = 1; } }, { passive: true });
 if (still) addEventListener('scroll', () => frame(performance.now(), true), { passive: true }); else requestAnimationFrame(frame);
 }
