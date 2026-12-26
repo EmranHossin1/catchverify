@@ -1,0 +1,11 @@
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+Options -Indexes
+<IfModule mod_headers.c>
+  # Browsers ask for the newest page, style and script after each update
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

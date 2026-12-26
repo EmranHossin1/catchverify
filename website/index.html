@@ -2,15 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CatchVerify website draft</title>
-<meta name="claude:search" content="Draft marketing website for CatchVerify, an email verification service that decides on catch-all addresses. A gradient sky and thousands of points react to the pointer and to scrolling. Type an address to check it, then see a clickable product tour, an evidence ring, a draggable risk chart, code, proposed prices and questions.">
-<meta name="description" content="CatchVerify settles the catch-all addresses other tools leave as risky, and shows the evidence for each one. You pay only when it decides.">
+<title>CatchVerify: know who is safe to email</title>
+<meta name="description" content="CatchVerify checks every email address on your list, even the catch-all ones other tools call risky, and tells you what to do with each.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f4f7">
+<link rel="canonical" href="https://catchverify.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://catchverify.com/">
+<meta property="og:title" content="Know who is safe to email">
+<meta property="og:description" content="CatchVerify checks every address on your list, even the ones other tools call risky.">
+<meta property="og:image" content="https://catchverify.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cstyle%3E.r{stroke:%2316121a}@media(prefers-color-scheme:dark){.r{stroke:%23fff}}%3C/style%3E%3Cpath class='r' d='M41.5 21.5V34.5C41.5 44 57 43.5 57 32A25 25 0 1 0 46.5 52.4'/%3E%3Cpath stroke='%23ec1c78' d='M20.5 32.5 28 40.5 41.5 21.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="site.css">
+<script src="config.js"></script>
+<script>if (SITE.app) document.documentElement.classList.add('open');</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 64 64"><path d="M41.5 21.5V34.5C41.5 44 57 43.5 57 32A25 25 0 1 0 46.5 52.4" fill="none" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M20.5 32.5 28 40.5 41.5 21.5" fill="none" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" stroke="var(--dot,#ec1c78)"/></symbol></svg>
@@ -18,8 +27,9 @@
 <header class="top" id="top">
   <a class="brand" href="#top"><svg><use href="#mark"/></svg>CatchVerify</a>
   <nav aria-label="Main" id="menu"><a href="#product">How it works</a><a href="#evidence">Evidence</a><a href="#pricing">Pricing</a><a href="#api">API</a><a href="#questions">Questions</a></nav>
-  <a class="in" data-app href="../dashboard/index.html">Sign in</a>
-  <a class="btn sm" data-app href="../dashboard/index.html">Start free</a>
+  <a class="in" data-live data-app>Sign in</a>
+  <a class="btn sm" data-live data-app>Start free</a>
+  <a class="btn sm" data-soon href="#tryit">Try a check</a>
   <button class="burger" id="burger" aria-expanded="false" aria-controls="menu"><span></span><span></span><b class="vh">Menu</b></button>
 </header>
 
@@ -28,11 +38,13 @@
   <div class="stage"><canvas id="field" aria-hidden="true"></canvas><div class="tags" id="tags"></div></div>
   <div class="step first"><div>
     <h1>Know who is safe to email.</h1>
-    <p>Upload your list. We check every address, even the ones other tools call “risky”, and tell you what to do with each.</p>
+    <p data-soon>CatchVerify checks every address on your list, even the ones other tools call “risky”, and tells you what to do with each.</p>
+    <p data-live>Upload your list. We check every address, even the ones other tools call “risky”, and tell you what to do with each.</p>
     <form class="tryit" id="tryit"><label class="vh" for="addr">Email address to check</label><input id="addr" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an email address"><button class="btn hot">Check it</button></form>
     <div class="tryrow" id="samples"><span>Or try</span></div>
     <div class="verdict" id="verdict" aria-live="polite" hidden></div>
-    <div class="acts"><a class="text" data-app href="../dashboard/index.html">Check a whole list, 100 free</a></div>
+    <div class="acts" data-live><a class="text" data-app>Check a whole list, 100 free</a></div>
+    <p class="soon" data-soon>We are not open yet. Until then you can try single addresses here, and <a href="#product">see how lists will work</a>.</p>
   </div></div>
   <div class="step"><div><h2>Some mail servers say yes to everyone.</h2><p>Real person or invented name, they accept both. This is called a catch-all, and about 22 of the 40 company domains we tested are one.</p></div></div>
   <div class="step"><div><h2>So half the tools we tested gave up.</h2><p>We ran 12 on one list. Each dark dot is an address they could not decide, and these six left most of them that way.</p><p class="note">Our own test on December 25, 2026: 40 published and 40 invented addresses, 76 of them for tool A.</p></div></div>
@@ -74,7 +86,7 @@
 </section>
 
 <section class="dark" id="api" data-sky="night"><div class="wrap dev">
-  <div><h2>Add it to your own app</h2><p class="lead">Check a sign-up, clean your CRM or run a full list. Your code gets the same answer and reasons your team sees.</p>
+  <div><h2>Add it to your own app</h2><p class="lead">Check a sign-up, clean your CRM or run a full list. Your code gets the same answer and reasons your team sees.<span data-soon> The API opens with the rest of CatchVerify, so this is a sample answer.</span></p>
     <dl><div><dt>action</dt><dd>What to do: send, caution or stop</dd></div><div><dt>bounce_risk</dt><dd>0 to 100. Higher is always worse</dd></div><div><dt>evidence</dt><dd>Plain words, not codes</dd></div></dl></div>
   <div class="code"><div class="tabs"><div role="tablist" id="tabs" aria-label="Language"></div><button id="cp">Copy</button><button class="runb" id="runb"><svg class="orb" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.7A8 8 0 1 0 17.7 17.3" fill="none" stroke="currentColor" stroke-width="3.4" opacity=".35"/><circle cx="20" cy="12" r="2.8" fill="#ec1c78"/></svg>Run</button></div>
     <pre tabindex="0"><code id="src"></code></pre><pre tabindex="0" class="res" id="res"></pre></div>
@@ -83,10 +95,10 @@
 <section class="wrap" id="pricing">
   <div class="intro"><h2>No decision, no charge</h2><p class="lead">Buy checks once and use them whenever you like. Credits never expire.</p></div>
   <div class="prices">
-    <div><h3>Free</h3><b>$0</b><p>100 checks every month</p><a class="btn ghost" data-app href="../dashboard/index.html">Start free</a></div>
-    <div><h3>10,000 checks</h3><b>$29</b><p>$2.90 per 1,000</p><a class="btn ghost" data-app href="../dashboard/index.html#billing">Buy 10,000</a></div>
-    <div class="best"><h3>100,000 checks</h3><b>$199</b><p>$1.99 per 1,000</p><a class="btn pink" data-app href="../dashboard/index.html#billing">Buy 100,000</a></div>
-    <div><h3>1,000,000 checks</h3><b>$990</b><p>$0.99 per 1,000</p><a class="btn ghost" data-app href="../dashboard/index.html#billing">Buy 1,000,000</a></div>
+    <div><h3>Free</h3><b>$0</b><p>100 checks every month</p><a class="btn ghost" data-live data-app>Start free</a><span class="opens" data-soon>Opens soon</span></div>
+    <div><h3>10,000 checks</h3><b>$29</b><p>$2.90 per 1,000</p><a class="btn ghost" data-live data-app="billing">Buy 10,000</a><span class="opens" data-soon>Opens soon</span></div>
+    <div class="best"><h3>100,000 checks</h3><b>$199</b><p>$1.99 per 1,000</p><a class="btn pink" data-live data-app="billing">Buy 100,000</a><span class="opens" data-soon>Opens soon</span></div>
+    <div><h3>1,000,000 checks</h3><b>$990</b><p>$0.99 per 1,000</p><a class="btn ghost" data-live data-app="billing">Buy 1,000,000</a><span class="opens" data-soon>Opens soon</span></div>
   </div>
   <table class="incl"><tbody><tr><th>Catch-all evidence</th><td>Included</td></tr><tr><th>API, webhooks and team access</th><td>Included</td></tr><tr><th>Duplicates</th><td>Free</td></tr><tr><th>Addresses we cannot prove</th><td>Free</td></tr></tbody></table>
 </section>
@@ -104,17 +116,16 @@
 </section>
 
 <section class="close" data-sky="deep"><svg class="lock" viewBox="0 0 64 64" aria-hidden="true"><path d="M41.5 21.5V34.5C41.5 44 57 43.5 57 32A25 25 0 1 0 46.5 52.4" fill="none" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" stroke="#fff"/><path class="tick" pathLength="1" d="M20.5 32.5 28 40.5 41.5 21.5" fill="none" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" stroke="#16121a"/></svg>
-  <div><h2>Try it on your hardest list</h2><a class="btn white" data-app href="../dashboard/index.html">Start with 100 free checks</a></div></section>
+  <div><h2>Try it on your hardest <span data-live>list</span><span data-soon>address</span></h2><a class="btn white" data-live data-app>Start with 100 free checks</a><a class="btn white" data-soon href="#tryit">Check one now</a></div></section>
 </main>
 
 <footer class="wrap">
   <a class="brand" href="#top"><svg><use href="#mark"/></svg>CatchVerify</a>
   <div><h3>Product</h3><a href="#product">How it works</a><a href="#evidence">Evidence</a><a href="#pricing">Pricing</a></div>
-  <div><h3>Developers</h3><a href="#api">API</a><a data-app href="../dashboard/index.html#api">API keys</a></div>
-  <div><h3>Account</h3><a data-app href="../dashboard/index.html">Sign in</a><a data-app href="../dashboard/index.html">Start free</a></div>
-  <p class="note"><span>© 2026 Verifyer LLC</span><span>Draft for review. Prices are proposals. Addresses and results in the product views are samples.</span></p>
+  <div><h3>Developers</h3><a href="#api">API</a><a data-live data-app="api">API keys</a></div>
+  <div data-live><h3>Account</h3><a data-app>Sign in</a><a data-app>Start free</a></div>
+  <p class="note"><span>© 2026 Verifyer LLC</span><span><span data-soon>CatchVerify is not open yet. </span>Addresses and results in the product views are samples.</span></p>
 </footer>
-<script src="config.js"></script>
 <script src="checks.js"></script>
 <script src="aura.js"></script>
 <script src="field.js"></script>

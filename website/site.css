@@ -35,6 +35,8 @@ h1{font-size:clamp(44px,5.7vw,88px);line-height:.96}h2{font-size:clamp(33px,4.3v
 .tryrow{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;margin-top:10px;padding-inline-start:20px;font-size:15.5px;color:var(--mute)}.tryrow button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;color:var(--ink);font-weight:520;text-decoration:underline;text-decoration-color:#16121a4d;text-underline-offset:4px}.tryrow button:hover{text-decoration-color:var(--pink)}
 .verdict{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:#fff;border-radius:20px;padding:16px 20px;margin-top:8px;max-width:560px;box-shadow:0 0 0 1px #16121a14}.verdict[hidden]{display:none}.verdict .gl{width:25px;height:25px}.verdict b{font-size:19px;letter-spacing:-.02em}.verdict em{font-style:normal;font-weight:520;font-size:15.5px}.step .verdict p{grid-column:2/-1;margin:0;font-size:15.5px;max-width:none}
 .step.first .acts{margin-top:14px;padding-inline-start:20px}
+html:not(.open) [data-live],.open [data-soon]{display:none!important}
+.step p.soon{font-size:16px;margin-top:18px;padding-inline-start:20px;max-width:46ch}.soon a{font-weight:560;text-underline-offset:4px}
 .aura{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1}
 /* Flat skies, for browsers without WebGL */
 [data-sky=deep]{background:linear-gradient(115deg,#5c1a9e,#c20f64 45%,#d93425)}[data-sky=night]{background:#16121a}.sky [data-sky]{background:none}
@@ -79,6 +81,7 @@ pre{margin:0;padding:18px 24px;overflow-x:auto;font:14.5px/1.72 "Geist Mono",ui-
 
 .prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.prices>div{background:var(--card);border-radius:22px;padding:28px;display:flex;flex-direction:column;min-height:330px}.prices .best{background:linear-gradient(150deg,#5c1a9e,#c20f64 58%,#d93425);color:#fff;--mute:#fff}
 .prices b{font-size:clamp(46px,4.9vw,76px);font-stretch:112%;font-weight:640;letter-spacing:-.065em;line-height:1;margin:auto 0 6px}.prices p{color:var(--mute);margin-bottom:26px}.prices .best .btn{background:#fff;color:var(--ink);border-color:#fff}.prices .best .btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}.prices .btn{padding-inline:10px}
+.opens{min-height:52px;display:flex;align-items:center;font-weight:560;border-top:1px solid #16121a1f}.best .opens{border-color:#ffffff59}
 .incl{width:100%;border-collapse:collapse;margin-top:34px}.incl th,.incl td{padding:15px 0;border-top:1px solid var(--line);font-weight:480;text-align:start}.incl td{text-align:end;font-weight:560}
 .vow span{display:block}.vow p{font-size:clamp(33px,5vw,78px);font-stretch:112%;font-weight:640;letter-spacing:-.05em;line-height:1.02;text-wrap:balance}
 .faq{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:32px 72px;padding-bottom:var(--gap)}

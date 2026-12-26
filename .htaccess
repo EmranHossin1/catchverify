@@ -1,0 +1,5 @@
+# Used only if the host serves this whole repository. Visitors then get the website folder and nothing else.
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/website/
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^(.*)$ /website/$1 [L]

@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms)), n = x => x.toLocaleString('en-US');
-document.querySelectorAll('[data-app]').forEach(a => { const h = a.getAttribute('href').split('#')[1]; a.href = SITE.app + (h ? '#' + h : ''); });
+if (SITE.app) document.querySelectorAll('[data-app]').forEach(a => { a.href = SITE.app + (a.dataset.app ? '#' + a.dataset.app : ''); });
 const inView = (el, f, at = .15) => { const io = new IntersectionObserver(e => f(e[0].isIntersecting), { threshold: at }); io.observe(el); };
 
 /* ---------- Header ---------- */
@@ -39,7 +39,7 @@ const ask = async email => {
   await wait(750); if (me !== asked) return;
   if (hit) return say(hit[1], LABEL[hit[1]], hit[2], hit[4], ' Sample address.');
   const r = CHECKS.check(email);
-  if (r.action === 'stop') say('stop', 'Do not send', r.risk, r.reason + (/[?.]$/.test(r.reason) ? '' : '.')); else say('idle', 'First checks passed', null, 'The format and domain look fine. The mailbox check starts when our server is connected.');
+  if (r.action === 'stop') say('stop', 'Do not send', r.risk, r.reason + (/[?.]$/.test(r.reason) ? '' : '.')); else say('idle', 'First checks passed', null, 'The format and domain look fine. The full mailbox check comes when we open.');
 };
 $('tryit').onsubmit = e => { e.preventDefault(); const v = $('addr').value.trim().toLowerCase(); if (v) ask(v); else $('addr').focus(); };
 $('samples').insertAdjacentHTML('beforeend', [['real person', 0], ['made-up name', 1], ['unsure', 2]].map(([t, i]) => `<button type="button" data-s="${i}">${t}</button>`).join(''));

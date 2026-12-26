@@ -15,14 +15,20 @@ Run it locally from this folder: `python3 -m http.server 8000`, then open `http:
 - **Sample:** the four lists, daily chart, credits, API keys and team (`dashboard/data.js`).
 - **Not built:** sign-in, payments, the API, webhooks and the mailbox check itself. Addresses that need it show "Waiting for server".
 
-## Before launch
+## Publishing the website
 
-1. Set `app` in `website/config.js` to the dashboard's address.
-2. Replace the sample answers in `dashboard/api.js` with calls to the server.
-3. Confirm the prices. They appear in `website/index.html` and `dashboard/app.js`.
-4. Confirm we own the domain used in the API examples (`api.catchverify.com`).
-5. Add a privacy policy and terms.
-6. Remove the draft note in the website footer and the "Draft with sample data" tag in the dashboard. Check that every promise on the site is true of the finished engine.
+Hostinger copies `main` to catchverify.com after every push, so **a push is a release**. In hPanel, under Advanced, GIT, the source directory should be `website`. If it is the whole repository, the `.htaccess` in this folder still shows visitors only the website.
+
+While `app` in `website/config.js` is empty, the site says CatchVerify is not open yet and hides sign-in and buying. In the HTML, `data-soon` parts show before opening and `data-live` parts after.
+
+## Before opening
+
+1. Replace the sample answers in `dashboard/api.js` with calls to the server.
+2. Check the prices with the owner, who plans to change them. They appear in `website/index.html` and `dashboard/app.js`.
+3. Add a privacy policy and terms.
+4. Check that every promise on the site is true of the finished engine.
+5. Remove the "Draft with sample data" tag in the dashboard.
+6. Set `app` in `website/config.js` to the dashboard's address.
 
 ## Design
 
