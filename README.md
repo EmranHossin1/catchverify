@@ -36,7 +36,7 @@ The logo is an @ whose inner letter is a tick: email, checked. The files are in 
 
 | Part | Value |
 |---|---|
-| Type | Mona Sans, and Geist Mono for code |
+| Type | Mona Sans, and Geist Mono for code. Both are in `website/fonts/`, so a visitor's browser asks no other company for them |
 | Ink | `#16121a` for text and main buttons, on `#f5f4f6` |
 | Brand | Pink `#ec1c78` for the tick in the logo. Gradient from violet `#5c1a9e` through magenta `#c20f64` to coral `#d93425`, with pale tints of the same colours behind text |
 | Results | Green `#0b8f73` send, amber `#e08a00` caution, red `#cf3d22` do not send. Each also has its own icon shape |

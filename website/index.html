@@ -15,8 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cstyle%3E.r{stroke:%2316121a}@media(prefers-color-scheme:dark){.r{stroke:%23fff}}%3C/style%3E%3Cpath class='r' d='M41.5 21.5V34.5C41.5 44 57 43.5 57 32A25 25 0 1 0 46.5 52.4'/%3E%3Cpath stroke='%23ec1c78' d='M20.5 32.5 28 40.5 41.5 21.5'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <script src="config.js"></script>
 <script>if (SITE.app) document.documentElement.classList.add('open');</script>
@@ -98,9 +97,9 @@
     <div><h3>Free</h3><b>$0</b><p>100 checks every month</p><a class="btn ghost" data-live data-app>Start free</a><span class="opens" data-soon>Opens soon</span></div>
     <div><h3>10,000 checks</h3><b>$29</b><p>$2.90 per 1,000</p><a class="btn ghost" data-live data-app="billing">Buy 10,000</a><span class="opens" data-soon>Opens soon</span></div>
     <div class="best"><h3>100,000 checks</h3><b>$199</b><p>$1.99 per 1,000</p><a class="btn pink" data-live data-app="billing">Buy 100,000</a><span class="opens" data-soon>Opens soon</span></div>
-    <div><h3>1,000,000 checks</h3><b>$990</b><p>$0.99 per 1,000</p><a class="btn ghost" data-live data-app="billing">Buy 1,000,000</a><span class="opens" data-soon>Opens soon</span></div>
+    <div><h3>1,000,000 checks</h3><b class="words">Contact us</b><p>We plan big lists with you</p><a class="btn ghost" data-live href="mailto:support@catchverify.com">Write to us</a><span class="opens" data-soon>Opens soon</span></div>
   </div>
-  <table class="incl"><tbody><tr><th>Catch-all evidence</th><td>Included</td></tr><tr><th>API, webhooks and team access</th><td>Included</td></tr><tr><th>Duplicates</th><td>Free</td></tr><tr><th>Addresses we cannot prove</th><td>Free</td></tr></tbody></table>
+  <table class="incl"><tbody><tr><th>Second engine for catch-all</th><td>Included</td></tr><tr><th>API, webhooks and team access</th><td>Included</td></tr><tr><th>Duplicates</th><td>Free</td></tr><tr><th>Addresses we cannot prove</th><td>Free</td></tr></tbody></table>
 </section>
 
 <section class="wrap vow"><p><span>We never email your contacts.</span> <span>We delete your list after 30 days.</span> <span>We share nothing unless you say so.</span></p></section>
@@ -108,9 +107,9 @@
 <section class="wrap faq" id="questions">
   <h2>Questions</h2>
   <div>
-    <details open><summary>How can you check an address without emailing it?</summary><p>We ask the receiving mail server whether it knows the address, then look at other evidence: how names are built at that company, public mentions and past bounces. Your contacts never get a message from us.</p></details>
+    <details open><summary>How can you check an address without emailing it?</summary><p>We ask the receiving mail server whether it knows the address. Addresses on catch-all domains go to a second engine built for them, if you agree. Your contacts never get a message from us.</p></details>
     <details><summary>Can you always decide?</summary><p>No. Some addresses cannot be proven either way. We mark those “not provable”, give you a bounce risk, and do not charge for them.</p></details>
-    <details><summary>What happens to my list?</summary><p>The list and its results are deleted after 30 days, or 7 if you prefer. Bounce results are shared to improve decisions only if you turn that on.</p></details>
+    <details><summary>What happens to my list?</summary><p>The list and its results are deleted after 30 days, or 7 if you prefer. Our second engine sees an address only if you turn that on.</p></details>
     <details><summary>Why is a role address not marked as bad?</summary><p>A mailbox like support@ can be real and still be a poor target for outreach. We tell you both facts and let you choose.</p></details>
   </div>
 </section>
